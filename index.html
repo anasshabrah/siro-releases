@@ -6,16 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* which download fits this device (copy in Siro's scripts/help.mjs): `handheld` a phone, tablet or Chromebook (an iPad says it is a Mac, but has touch; Android's «desktop site» says Linux, but not to userAgentData), `ios` an iPhone or iPad (the App Store), `nowin` Mac or Linux, `win` Windows 10/11 (only the .exe), `oldwin` Windows 7/8 (Chrome says «NT 10.0» there, platformVersion 0.x tells) */(()=>{const n=navigator,u=n.userAgent,d=n.userAgentData,c=document.documentElement.classList,ios=/iPhone|iPad|iPod/.test(u)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(ios)c.add("ios");if(ios||/Android|Mobile|CrOS/i.test(u)||/Android/.test(d&&d.platform))c.add("handheld");else if(!/Windows/.test(u))c.add("nowin");else if(/Windows NT [56]\./.test(u))c.add("oldwin");else{c.add("win");if(d&&d.platform==="Windows"&&d.getHighEntropyValues)d.getHighEntropyValues(["platformVersion"]).then(v=>{if(/^0\./.test(v.platformVersion))c.replace("win","oldwin")},()=>{})}})();</script>
 <title>سيرو: برنامج محاسبة ومخزون مجاني للمحلات والشركات في سوريا</title>
-<meta name="description" content="برنامج محاسبة ومخزون ونقطة بيع مجاني في سوريا على ويندوز وأندرويد وآيفون: مبيعات، مشتريات، ديون وتقارير بالليرة السورية والدولار، بلا إنترنت.">
+<meta name="description" content="برنامج محاسبة ومخزون ونقطة بيع مجاني في سوريا على ويندوز وأندرويد وآيفون: للمحلات والمعامل والمطاعم والمدارس وعيادات الأسنان والشركات، بالليرة السورية والدولار، بلا إنترنت.">
 <link rel="canonical" href="https://sirobusiness.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://sirobusiness.com/#org","name":"سيرو","alternateName":"Siro","url":"https://sirobusiness.com/","logo":"https://sirobusiness.com/img/apple-touch-icon.png","sameAs":["https://www.youtube.com/@siro-sy","https://www.facebook.com/siro.business","https://play.google.com/store/apps/details?id=com.habrah.siro","https://apps.apple.com/app/id6825993028","https://apps.microsoft.com/detail/XPFD8M60P1GMW0"]},
 {"@type":"WebSite","@id":"https://sirobusiness.com/#site","name":"سيرو","url":"https://sirobusiness.com/","inLanguage":"ar","publisher":{"@id":"https://sirobusiness.com/#org"}},
-{"@type":"SoftwareApplication","name":"سيرو","alternateName":["Siro","Siro ERP"],"url":"https://sirobusiness.com/","applicationCategory":"BusinessApplication","applicationSubCategory":"نظام ERP: محاسبة ومخزون ونقطة بيع وتصنيع","operatingSystem":"Windows, Android, iOS","inLanguage":["ar","en"],"description":"برنامج محاسبة مجاني للمحلات والمعامل والمطاعم والشركات في سوريا على ويندوز وأندرويد وآيفون: مبيعات ونقطة بيع، مخزون ومستودعات، مشتريات وديون وتقارير، بالليرة السورية والدولار، ويعمل بلا إنترنت.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og.png?v=6","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
+{"@type":"SoftwareApplication","name":"سيرو","alternateName":["Siro","Siro ERP"],"url":"https://sirobusiness.com/","applicationCategory":"BusinessApplication","applicationSubCategory":"نظام ERP: محاسبة ومخزون ونقطة بيع وتصنيع ومدارس وعيادات أسنان","operatingSystem":"Windows, Android, iOS","inLanguage":["ar","en"],"description":"برنامج محاسبة مجاني للمحلات والمعامل والمطاعم والمدارس والمعاهد وعيادات الأسنان والشركات في سوريا على ويندوز وأندرويد وآيفون: مبيعات ونقطة بيع، مخزون ومستودعات، مشتريات وديون وتقارير، بالليرة السورية والدولار، ويعمل بلا إنترنت.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og.png?v=6","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"إذا توقف سيرو أو توقف دعمه، هل يتوقف شغلي؟","acceptedAnswer":{"@type":"Answer","text":"لا. سيرو ليس اشتراكاً ولا برنامجاً على الإنترنت: يعمل كله على جهازك أو جوالك، بلا تفعيل ولا مدة تنتهي، ولا يحتاج خادماً لنا. لو توقف كل شيء من جهتنا يبقى البرنامج المثبّت عندك يعمل كما هو اليوم."}},
-{"@type":"Question","name":"بياناتي ملك من؟ وهل أستطيع إخراجها؟","acceptedAnswer":{"@type":"Answer","text":"بياناتك ملكك وحدك، ومحفوظة على أجهزتك لا على خادم عندنا، ولا يرسل البرنامج بياناتك التجارية إلينا. الأصناف والزبائن والموردون تُصدَّر إلى Excel، والقيود والأرصدة وميزان المراجعة من التقارير، والنسخ الاحتياطية مشفّرة بكلمة سر لا يعرفها غيرك."}},
-{"@type":"Question","name":"هل سيرو نظام ERP؟","acceptedAnswer":{"@type":"Answer","text":"نعم. أقسام الشركة كلها في برنامج واحد وقاعدة بيانات واحدة، وكل عملية تُقيَّد في المحاسبة وحدها: البيع ونقطة البيع، المشتريات، المخزون والمستودعات، التصنيع، الزبائن والموردون، الموظفون ورواتبهم، والتقارير."}},
+{"@type":"Question","name":"بياناتي ملك من؟ وهل أستطيع إخراجها؟","acceptedAnswer":{"@type":"Answer","text":"بياناتك ملكك وحدك، ومحفوظة على أجهزتك لا على خادم عندنا، ولا يرسل البرنامج بياناتك التجارية إلينا. الأصناف والزبائن والموردون والطلاب والمرضى تُصدَّر إلى Excel، والقيود والأرصدة وميزان المراجعة من التقارير، والنسخ الاحتياطية مشفّرة بكلمة سر لا يعرفها غيرك."}},
+{"@type":"Question","name":"هل سيرو نظام ERP؟","acceptedAnswer":{"@type":"Answer","text":"نعم. أقسام الشركة كلها في برنامج واحد وقاعدة بيانات واحدة، وكل عملية تُقيَّد في المحاسبة وحدها: البيع ونقطة البيع، المشتريات، المخزون والمستودعات، التصنيع، المدارس والمعاهد، عيادات الأسنان، الزبائن والموردون، الموظفون ورواتبهم، والتقارير."}},
 {"@type":"Question","name":"من وراء سيرو؟","acceptedAnswer":{"@type":"Answer","text":"سيرو تابع لشركة Habrah LLC المسجّلة رسمياً في الولايات المتحدة، وهي التي توقّع تطبيقات سيرو رقمياً وتنشرها. مكان الشركة لا يؤثر على عملك اليومي لأن البرنامج لا يتصل بأي خادم ليعمل."}},
 {"@type":"Question","name":"كيف تُتابع الملاحظات والتحديثات، وكيف تضمنون دقة الحسابات؟","acceptedAnswer":{"@type":"Answer","text":"التحديثات مجانية وتصل الأجهزة تلقائياً، وأغلب ما أُضيف في الإصدارات الأخيرة جاء مباشرة من ملاحظات التجار والمحاسبين عبر زر المساعدة. كل إصدار يمر بآلاف الاختبارات الآلية وفحص ترقية قبل نشره، وداخل البرنامج يوجد «فحص الدفاتر» و«شرح الربح» لمطابقة الميزان والمخزون وأرصدة العملات."}}
 ]}
@@ -235,7 +235,7 @@
     <div class="wrap hero">
       <div>
         <h1>برنامج عملك كله، مجاناً.</h1>
-        <p class="lead">برنامج محاسبة ومبيعات ومخزون للمحلات والمعامل والمطاعم والشركات في سوريا: نقطة بيع، مشتريات، ديون وتقارير. على الكمبيوتر وعلى الجوال، بلا إنترنت، وبياناتك تبقى عندك.</p>
+        <p class="lead">برنامج محاسبة ومبيعات ومخزون للمحلات والمعامل والمطاعم والمدارس وعيادات الأسنان والشركات في سوريا: نقطة بيع، مشتريات، ديون وتقارير. على الكمبيوتر وعلى الجوال، بلا إنترنت، وبياناتك تبقى عندك.</p>
         <div class="cta">
           <a class="btn" id="download" href="download/Siro-Setup.exe">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.4 10.4 4.4v7.1H3zm8.4-1.1L21 3v8.5h-9.6zM3 12.5h7.4v7.1L3 18.6zm8.4 0H21V21l-9.6-1.3z"/></svg>
@@ -302,7 +302,7 @@
         </div>
         <div class="device">
           <h3>لأي نوع شغل: معمل نسيج</h3>
-          <p class="sub">ورشة أو معمل أو مطعم أو شركة: البرنامج نفسه، بأقسام تختارها. هنا معمل نسيج: كل سدّة على ماكينتها، وتسليماتها، وأجور الصنّاع، وفاتورة على الأمتار المسلَّمة.</p>
+          <p class="sub">ورشة أو معمل أو مطعم أو مدرسة أو عيادة أسنان أو شركة: البرنامج نفسه، بأقسام تختارها. هنا معمل نسيج: كل سدّة على ماكينتها، وتسليماتها، وأجور الصنّاع، وفاتورة على الأمتار المسلَّمة.</p>
           <div class="gallery">
             <figure><img src="img/mill-warp.webp?v=4" srcset="img/mill-warp-720.webp?v=4 720w, img/mill-warp.webp?v=4 1280w, img/mill-warp-2560.webp?v=4 2560w" sizes="(max-width: 860px) calc(100vw - 32px), (max-width: 1152px) calc((100vw - 54px) * 2 / 3), 732px" width="1280" height="800" loading="lazy" alt="معمل نسيج: سدّة لزبون على ماكينة، الأمتار المسلَّمة منها، قيمة التشغيل وأجور الصنّاع وربحها، وإصدار فاتورتها"><figcaption>معمل نسيج: كل سدّة بتسليماتها وأجورها وربحها، وفاتورتها على الأمتار المسلَّمة.</figcaption></figure>
             <figure class="inv"><img src="img/mill-order.webp?v=4" srcset="img/mill-order-680.webp?v=4 680w, img/mill-order.webp?v=4 1188w" sizes="310px" width="1188" height="2001" loading="lazy" alt="أمر تشغيل نسيج مطبوع للزبون: السدّة والماكينة والسن وسعره، وتسليماتها وقيمة التشغيل"><figcaption>أمر تشغيل مطبوع للزبون بتسليماته وقيمته.</figcaption></figure>
@@ -325,6 +325,8 @@
           <div><dt><a href="guide/sales.html#credit">الزبائن والديون</a></dt><dd>كشف حساب أعلى صفحة كل زبون يُرسل على واتساب، مجموعات للزبائن والموردين، حساب بالدولار، سقف للدين، مسار المستند من عرض السعر حتى الدفعة، دين بمبلغ بلا أصناف، وتذكير بالفواتير المتأخرة.</dd></div>
           <div><dt><a href="guide/custom.html">العمل حسب الطلب والتصنيع</a></dt><dd>للخياط والورشة: فاتورة بوصف العمل والمواد المستعملة. ووصفات لقطعة أو لطبخة كاملة، تجميع وتفكيك، نسخ قائمة مواد مع مراحل التشغيل، استيراد القوائم من Excel، وكم تكلّفك القطعة وكم تربح منها قبل أن تصنعها.</dd></div>
           <div><dt><a href="guide/ecommerce.html">المتجر الإلكتروني</a></dt><dd>اربط متجرك على ديكس فتتطابق كمياته وأسعاره وصوره وتصنيفاته مع سيرو تلقائياً، وتدخل طلباته فواتير بيع وحركات مخزون في دفاترك وحدها دون إعادة إدخال.</dd></div>
+          <div><dt><a href="guide/school.html">المدارس والمعاهد</a></dt><dd>للروضات والمدارس الخاصة والمعاهد التعليمية: الأعوام والدورات والشُّعَب وخطوط الباصات، تسجيل الإخوة في كشف حساب عائلي واحد لولي الأمر مع حسم الإخوة وتقسيط الرسوم وتذكير المتأخرات بواتساب، الترفيع الجماعي، الحضور اليومي وإبلاغ الغياب، والامتحانات والجلاء المدرسي وشهادات إتمام الدورات.</dd></div>
+          <div><dt><a href="guide/dental.html">عيادات الأسنان</a></dt><dd>للعيادات الفردية والمراكز التخصصية: إضبارات المرضى والتنبيهات الطبية، مخطط أسنان تفاعلي (FDI للبالغين والأطفال والسطوح الخمسة) يتلوّن تلقائياً مع إنجاز العلاج، خطط علاج وعروض أسعار بالليرة أو بالدولار وتقسيطها، متابعة المخابر السنية وبطاقة العمل المخبري، وصفات طبية بفحص التعارضات، ونسب الأطباء.</dd></div>
           <div><dt><a href="guide/fleet.html">النقل والمطاعم والموظفون</a></dt><dd>رحلات الشاحنات ومصاريفها وصرف قطع الغيار وحساب كل سائق، طاولات المطعم وسفري وتوصيل وشاشة المطبخ، والموظفون بالحضور والبصمة والرواتب والعمولات والسلف. ومعها الحوالات ومكاتب السياحة وتأجير المعدات والاشتراكات، وقوالب جاهزة للصيدلية والألبسة والحلاقة.</dd></div>
           <div><dt><a href="guide/money.html">المحاسبة والتقارير</a></dt><dd>كل عملية تُقيَّد وحدها بالليرة الجديدة وقروشها: سندات قبض ودفع، صندوق بالدولار وشام كاش، ملخص اليوم بكل الصناديق، الأصول الثابتة والإهلاك (حتى ما قبل البرنامج)، فحص الدفاتر وشرح الربح، إقفال السنة، قائمة الدخل، الميزانية، ميزان المراجعة، والدليل المحاسبي الموحّد.</dd></div>
           <div><dt><a href="guide/phone.html">الجوال والفروع</a></dt><dd>التطبيق فيه البرنامج كله تقريباً ويعمل وحده بلا كمبيوتر، أو كفرع ومندوب يتزامن مع المركز، أو مع أجهزتك كلها عبر Google Drive مشفّراً.</dd></div>
@@ -354,7 +356,7 @@
           <summary>بياناتي ملك من؟ وهل أستطيع إخراجها؟</summary>
           <p>بياناتك ملكك وحدك، ومحفوظة على أجهزتك لا على خادم عندنا، ولا يرسل البرنامج بياناتك التجارية إلينا (<a href="privacy.html">الخصوصية</a>).</p>
           <ul>
-            <li>الأصناف والزبائن والموردون تُصدَّر إلى Excel (<a href="guide/excel.html#lists">نقل البيانات</a>)، والقيود والأرصدة وميزان المراجعة من التقارير (<a href="guide/money.html#reports">التقارير</a>).</li>
+            <li>الأصناف والزبائن والموردون والطلاب والمرضى تُصدَّر إلى Excel (<a href="guide/excel.html#lists">نقل البيانات</a>)، والقيود والأرصدة وميزان المراجعة من التقارير (<a href="guide/money.html#reports">التقارير</a>).</li>
             <li>النسخ الاحتياطية مشفّرة بكلمة سر لا يعرفها غيرك، على جهازك أو فلاشتك أو Google Drive الخاص بك.</li>
           </ul>
         </details>
@@ -362,9 +364,9 @@
           <summary>هل سيرو نظام ERP؟</summary>
           <p>نعم. أقسام الشركة كلها في برنامج واحد وقاعدة بيانات واحدة، وكل عملية تُقيَّد في المحاسبة وحدها:</p>
           <ul>
-            <li>البيع ونقطة البيع، والمشتريات، والمخزون والمستودعات، والتصنيع، والزبائن والموردون، والموظفون ورواتبهم، والتقارير.</li>
+            <li>البيع ونقطة البيع، والمشتريات، والمخزون والمستودعات، والتصنيع، والمدارس والمعاهد، وعيادات الأسنان، والزبائن والموردون، والموظفون ورواتبهم، والتقارير.</li>
             <li>تشغّل الأقسام التي يحتاجها عملك وتطفئ غيرها، وتعطي كل موظف صلاحيات قسمه فقط.</li>
-            <li>مصمّم للمحلات والشركات الصغيرة والمتوسطة، على الكمبيوتر والجوال، ويعمل بلا إنترنت.</li>
+            <li>مصمّم للمحلات والمدارس والعيادات والشركات الصغيرة والمتوسطة، على الكمبيوتر والجوال، ويعمل بلا إنترنت.</li>
             <li>لكل شركة ملفها الخاص، فلا قوائم مالية مجمّعة لعدة شركات.</li>
           </ul>
         </details>
