@@ -104,7 +104,7 @@
   .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 20px rgba(22, 32, 27, .05); }
   .band .card { background: var(--ground); }
   .card .where { color: var(--muted); font-size: 15px; }
-  .card .about { font-size: 16px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .card .about { font-size: 16px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .card .about.open { display: block; }
   .card .more { align-self: flex-start; background: none; border: 0; padding: 0; color: var(--olive-deep); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .card .since { color: var(--muted); font-size: 13px; margin-top: auto; }
@@ -269,7 +269,7 @@
       for (const [k, label] of LINKS) if (p.links && p.links[k]) links.append(el("a", { href: p.links[k], target: "_blank", rel: "noopener nofollow ugc" }, label));
       c.append(links, el("p", { class: "since" }, "اجتاز الاختبار في " + new Date(p.since + "-01T12:00:00").toLocaleDateString("ar-SY-u-nu-latn", { year: "numeric", month: "long" })));
       cards.append(c);
-      // a long description shows four lines and «المزيد» opens the rest
+      // a long description shows two lines and «المزيد» opens the rest
       const about = c.querySelector(".about");
       if (about && about.scrollHeight > about.clientHeight + 2) {
         const more = el("button", { type: "button", class: "more", "aria-expanded": "false" }, "المزيد");
