@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://sirobusiness.com/</loc></url>
+<url><loc>https://sirobusiness.com/about.html</loc></url>
+<url><loc>https://sirobusiness.com/data.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/</loc></url>
 <url><loc>https://sirobusiness.com/guide/start.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/sales.html</loc></url>
@@ -30,7 +32,6 @@
 <url><loc>https://sirobusiness.com/guide/new.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/start-free.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/start-install.html</loc></url>
-<url><loc>https://sirobusiness.com/guide/start-mac.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/start-first-run.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/start-fit.html</loc></url>
 <url><loc>https://sirobusiness.com/guide/start-navigate.html</loc></url>
