@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>/* the site moved: old github.io links land on the same page at sirobusiness.com */if(location.hostname.endsWith("github.io"))location.replace("https://sirobusiness.com"+location.pathname.replace(/^\/siro-releases/,"")+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>/* which download fits this device (copy in Siro's scripts/help.mjs): `handheld` a phone, tablet or Chromebook (an iPad says it is a Mac, but has touch; Android's «desktop site» says Linux, but not to userAgentData), `ios` an iPhone or iPad (the App Store), `nowin` Mac or Linux, `win` Windows 10/11 (only the .exe), `oldwin` Windows 7/8 (Chrome says «NT 10.0» there, platformVersion 0.x tells) */(()=>{const n=navigator,u=n.userAgent,d=n.userAgentData,c=document.documentElement.classList,ios=/iPhone|iPad|iPod/.test(u)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(ios)c.add("ios");if(ios||/Android|Mobile|CrOS/i.test(u)||/Android/.test(d&&d.platform))c.add("handheld");else if(!/Windows/.test(u))c.add("nowin");else if(/Windows NT [56]\./.test(u))c.add("oldwin");else{c.add("win");if(d&&d.platform==="Windows"&&d.getHighEntropyValues)d.getHighEntropyValues(["platformVersion"]).then(v=>{if(/^0\./.test(v.platformVersion))c.replace("win","oldwin")},()=>{})}})();</script>
+<script>/* which download fits this device (copy in Siro's scripts/help.mjs): `handheld` a phone, tablet or Chromebook (an iPad says it is a Mac, but has touch; Android's «desktop site» says Linux, but not to userAgentData), `ios` an iPhone or iPad (the App Store), `mac` a Mac (the .dmg), `nowin` Linux, `win` Windows 10/11 (only the .exe), `oldwin` Windows 7/8 (Chrome says «NT 10.0» there, platformVersion 0.x tells) */(()=>{const n=navigator,u=n.userAgent,d=n.userAgentData,c=document.documentElement.classList,ios=/iPhone|iPad|iPod/.test(u)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(ios)c.add("ios");if(ios||/Android|Mobile|CrOS/i.test(u)||/Android/.test(d&&d.platform))c.add("handheld");else if(/Macintosh/.test(u))c.add("mac");else if(!/Windows/.test(u))c.add("nowin");else if(/Windows NT [56]\./.test(u))c.add("oldwin");else{c.add("win");if(d&&d.platform==="Windows"&&d.getHighEntropyValues)d.getHighEntropyValues(["platformVersion"]).then(v=>{if(/^0\./.test(v.platformVersion))c.replace("win","oldwin")},()=>{})}})();</script>
 <title>سيرو: برنامج محاسبة ومخزون مجاني للمحلات والشركات في سوريا</title>
-<meta name="description" content="برنامج محاسبة ومخزون ونقطة بيع وموديولات متخصصة لـ 21 نشاطاً مجاناً في سوريا على ويندوز وأندرويد وآيفون: محلات، صيدليات، ذهب ومجوهرات، مطاعم، مقاولات وطاقة شمسية، مدارس، عيادات أسنان، صرافة، نقل ونسيج، بالليرة والدولار بلا إنترنت.">
+<meta name="description" content="برنامج محاسبة ومخزون ونقطة بيع وموديولات متخصصة لـ 21 نشاطاً مجاناً في سوريا على ويندوز وماك وأندرويد وآيفون: محلات، صيدليات، ذهب ومجوهرات، مطاعم، مقاولات وطاقة شمسية، مدارس، عيادات أسنان، صرافة، نقل ونسيج، بالليرة والدولار بلا إنترنت.">
 <link rel="canonical" href="https://sirobusiness.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://sirobusiness.com/#org","name":"سيرو","alternateName":"Siro","url":"https://sirobusiness.com/","logo":"https://sirobusiness.com/img/apple-touch-icon.png","sameAs":["https://www.youtube.com/@siro-sy","https://www.facebook.com/siro.business","https://play.google.com/store/apps/details?id=com.habrah.siro","https://apps.apple.com/app/id6825993028","https://apps.microsoft.com/detail/XPFD8M60P1GMW0"]},
 {"@type":"WebSite","@id":"https://sirobusiness.com/#site","name":"سيرو","url":"https://sirobusiness.com/","inLanguage":"ar","publisher":{"@id":"https://sirobusiness.com/#org"}},
-{"@type":"SoftwareApplication","name":"سيرو","alternateName":["Siro","Siro ERP"],"url":"https://sirobusiness.com/","applicationCategory":"BusinessApplication","applicationSubCategory":"نظام ERP بموديولات متخصصة لـ 21 نشاطاً: محاسبة ومخزون ونقطة بيع وصيدليات وذهب ومجوهرات ومطاعم ومقاولات وطاقة شمسية ومدارس وعيادات أسنان وصرافة ونقل ونسيج وتصنيع","operatingSystem":"Windows, Android, iOS","inLanguage":["ar","en"],"description":"برنامج محاسبة ونظام ERP مجاني بـ 21 نشاطاً وموديولاً متخصصاً في سوريا على ويندوز وأندرويد وآيفون: مبيعات ونقطة بيع، مخزون، صيدليات، ذهب ومجوهرات، مطاعم، مقاولات وطاقة شمسية، مدارس، عيادات أسنان، صرافة وحوالات، نقل وشحن، نسيج وتصنيع، بالليرة السورية والدولار وبلا إنترنت.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og.png?v=7","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
+{"@type":"SoftwareApplication","name":"سيرو","alternateName":["Siro","Siro ERP"],"url":"https://sirobusiness.com/","applicationCategory":"BusinessApplication","applicationSubCategory":"نظام ERP بموديولات متخصصة لـ 21 نشاطاً: محاسبة ومخزون ونقطة بيع وصيدليات وذهب ومجوهرات ومطاعم ومقاولات وطاقة شمسية ومدارس وعيادات أسنان وصرافة ونقل ونسيج وتصنيع","operatingSystem":"Windows, macOS, Android, iOS","inLanguage":["ar","en"],"description":"برنامج محاسبة ونظام ERP مجاني بـ 21 نشاطاً وموديولاً متخصصاً في سوريا على ويندوز وماك وأندرويد وآيفون: مبيعات ونقطة بيع، مخزون، صيدليات، ذهب ومجوهرات، مطاعم، مقاولات وطاقة شمسية، مدارس، عيادات أسنان، صرافة وحوالات، نقل وشحن، نسيج وتصنيع، بالليرة السورية والدولار وبلا إنترنت.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og.png?v=7","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"إذا توقف سيرو أو توقف دعمه، هل يتوقف شغلي؟","acceptedAnswer":{"@type":"Answer","text":"لا. سيرو ليس اشتراكاً ولا برنامجاً على الإنترنت: يعمل كله على جهازك أو جوالك، بلا تفعيل ولا مدة تنتهي، ولا يحتاج خادماً لنا. لو توقف كل شيء من جهتنا يبقى البرنامج المثبّت عندك يعمل كما هو اليوم."}},
 {"@type":"Question","name":"بياناتي ملك من؟ وهل أستطيع إخراجها؟","acceptedAnswer":{"@type":"Answer","text":"بياناتك ملكك وحدك، ومحفوظة على أجهزتك لا على خادم عندنا، ولا يرسل البرنامج بياناتك التجارية إلينا. الأصناف والزبائن والموردون والطلاب والمرضى تُصدَّر إلى Excel، والقيود والأرصدة وميزان المراجعة من التقارير، والنسخ الاحتياطية مشفّرة بكلمة سر لا يعرفها غيرك."}},
@@ -25,14 +25,14 @@
 <meta property="og:locale" content="ar_AR">
 <meta property="og:url" content="https://sirobusiness.com/">
 <meta property="og:title" content="سيرو: فواتير ومخزون وحسابات، مجاناً">
-<meta property="og:description" content="مبيعات ومخزون ومحاسبة ونقطة بيع على ويندوز وأندرويد وآيفون. يعمل بلا إنترنت، مجاني بالكامل.">
+<meta property="og:description" content="مبيعات ومخزون ومحاسبة ونقطة بيع على ويندوز وماك وأندرويد وآيفون. يعمل بلا إنترنت، مجاني بالكامل.">
 <meta property="og:image" content="https://sirobusiness.com/og.png?v=7">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="فاتورة سيرو: كل أقسام البرنامج بصفر ليرة مختومة بكلمة مجاني، وبجانبها تطبيق الجوال">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="سيرو: فواتير ومخزون وحسابات، مجاناً">
-<meta name="twitter:description" content="مبيعات ومخزون ومحاسبة ونقطة بيع على ويندوز وأندرويد وآيفون. يعمل بلا إنترنت، مجاني بالكامل.">
+<meta name="twitter:description" content="مبيعات ومخزون ومحاسبة ونقطة بيع على ويندوز وماك وأندرويد وآيفون. يعمل بلا إنترنت، مجاني بالكامل.">
 <meta name="twitter:image" content="https://sirobusiness.com/og.png?v=7">
 <meta name="theme-color" content="#0b3d2e">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -96,7 +96,11 @@
   .meta { flex-basis: 100%; }
   .cta .btn { flex: 1 1 0; justify-content: center; white-space: nowrap; max-width: 280px; }
   /* on a phone or a tablet: no Windows download (people installed the .exe on their phones); Google Play or App Store is the button */
-  .pc-only-note, .ios-note, .nowin-note, .oldwin-note, .ios-btn { display: none; }
+  .pc-only-note, .ios-note, .nowin-note, .oldwin-note, .ios-btn, .mac-btn, .mac-note { display: none; }
+  /* a Mac: the .dmg (Apple silicon unless the browser says Intel), not the .exe or Google Play */
+  .mac #download, .mac #meta, .mac .cta .btn.ghost { display: none; }
+  .mac .cta .mac-btn { display: inline-flex; max-width: none; }
+  .mac .mac-note { display: block; }
   /* each device sees only the download it can use: Windows 10/11 the .exe; iOS the App Store; Android Google Play */
   .win .cta .btn.ghost { display: none; }
   .handheld #download, .handheld #meta, .nowin #download, .nowin #meta, .oldwin #download, .oldwin #meta { display: none; }
@@ -249,10 +253,15 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
             تحميل نسخة آيفون
           </a>
+          <a class="btn mac-btn" id="mac-download" href="download/Siro-arm64.dmg">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+            تحميل نسخة ماك
+          </a>
           <p class="meta" id="meta">ويندوز 10 أو 11 · نحو 110 ميغابايت</p>
           <p class="meta pc-only-note">نسخة ويندوز للكمبيوتر: افتح هذه الصفحة من الكمبيوتر لتحميلها.</p>
-          <p class="meta ios-note">متوفر أيضاً على أندرويد من Google Play، وعلى كمبيوتر ويندوز 10 أو 11.</p>
-          <p class="meta nowin-note">برنامج الكمبيوتر لويندوز 10 أو 11 فقط، ولا يعمل على ماك أو لينكس: حمّل نسخة ويندوز على كمبيوتر ويندوز، أو استعمل نسخة أندرويد.</p>
+          <p class="meta ios-note">متوفر أيضاً على أندرويد من Google Play، وعلى كمبيوتر ويندوز 10 أو 11 وماك.</p>
+          <p class="meta mac-note"><span id="mac-meta">لماك بشريحة Apple (M1 وما بعدها) · macOS 12 أو أحدث</span> · <a id="mac-other" href="download/Siro-x64.dmg">جهازك بمعالج Intel؟</a></p>
+          <p class="meta nowin-note">برنامج الكمبيوتر لويندوز 10 أو 11 وماك، ولا يعمل على لينكس: حمّل نسخة ويندوز أو ماك على كمبيوتر منهما، أو استعمل نسخة أندرويد.</p>
           <p class="meta oldwin-note">هذا الكمبيوتر بويندوز 7 أو 8، وسيرو يحتاج ويندوز 10 أو 11 فلن يعمل عليه. حمّل نسخة ويندوز على كمبيوتر أحدث، أو استعمل نسخة أندرويد.</p>
           <p class="meta"><a id="how" href="guide/start.html#install">طريقة التثبيت</a> · <a href="guide/">المساعدة</a> · <a href="guide/new.html">ما الجديد</a></p>
         </div>
@@ -422,7 +431,17 @@
 
 <script>
   // on a phone or tablet «طريقة التثبيت» is the app's, not the Windows installer's
-  if (!document.documentElement.classList.contains("win")) document.getElementById("how").href = "guide/phone.html#install"; // only Google Play is offered there
+  const cls = document.documentElement.classList;
+  if (cls.contains("mac")) document.getElementById("how").href = "guide/start.html#mac";
+  else if (!cls.contains("win")) document.getElementById("how").href = "guide/phone.html#install"; // only Google Play is offered there
+  // a Mac: every browser says «Intel Mac OS X»; Chrome and Edge tell the real chip, Safari does not (Apple silicon is the default, the link under it the other)
+  const intelMac = () => {
+    document.getElementById("mac-download").href = "download/Siro-x64.dmg";
+    document.getElementById("mac-meta").textContent = "لماك بمعالج Intel · macOS 12 أو أحدث";
+    const o = document.getElementById("mac-other"); o.href = "download/Siro-arm64.dmg"; o.textContent = "جهازك بشريحة Apple؟";
+  };
+  if (cls.contains("mac") && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+    navigator.userAgentData.getHighEntropyValues(["architecture"]).then((v) => { if (v.architecture === "x86") intelMac(); }, () => {});
 
   // The latest version and size, from the update file the program reads. The page works the same if this fails.
   const get = (f) => fetch("download/" + f, { cache: "no-cache" }).then((r) => (r.ok ? r.text() : Promise.reject()));
@@ -479,8 +498,8 @@
     });
     // a download tap: the last step a browser sees (installs and use come from meta.py)
     document.addEventListener("click", (ev) => {
-      const a = ev.target.closest('#download, .store, a[href^="https://play.google.com/"], a[href^="https://apps.apple.com/"]');
-      if (a) fbq("track", "Lead", { content_name: a.id === "download" ? "windows" : a.classList.contains("store") ? "microsoft-store" : a.href.includes("apple.com") ? "ios" : "android" });
+      const a = ev.target.closest('#download, #mac-download, .store, a[href^="https://play.google.com/"], a[href^="https://apps.apple.com/"]');
+      if (a) fbq("track", "Lead", { content_name: a.id === "download" ? "windows" : a.id === "mac-download" ? "mac" : a.classList.contains("store") ? "microsoft-store" : a.href.includes("apple.com") ? "ios" : "android" });
     });
   }
 </script>
