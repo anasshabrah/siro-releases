@@ -25,6 +25,9 @@ img { max-width: 100%; height: auto; display: block; }
 .brand img { width: 34px; height: 34px; border-radius: 9px; }
 .crumb { color: var(--muted); text-decoration: none; font-size: 16px; padding-inline-start: 18px; border-inline-start: 1px solid var(--line); }
 .crumb:hover { color: var(--ink); }
+.lang { margin-inline-start: auto; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
+.lang:hover { color: var(--ink); }
+.lang + .dl { margin-inline-start: 0; }
 .dl { margin-inline-start: auto; background: var(--olive); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 18px; border-radius: 10px; }
 @media (prefers-color-scheme: dark) { .dl { color: #102015; } }
 
@@ -38,10 +41,12 @@ img { max-width: 100%; height: auto; display: block; }
 main { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 40px clamp(20px, 5vw, 56px) 32px; min-width: 0; }
 main > * { max-width: 72ch; }
 main > figure, main > .cards, main > .pager { max-width: none; }
-h1, h2 { font-family: "IBM Plex Sans Arabic", sans-serif; font-weight: 700; line-height: 1.25; margin: 0; }
+h1, h2, h3 { font-family: "IBM Plex Sans Arabic", sans-serif; font-weight: 700; line-height: 1.25; margin: 0; }
 h1 { font-size: clamp(30px, 4vw, 40px); margin-bottom: 10px; }
 h2 { font-size: 24px; margin: 40px 0 14px; }
+h3 { font-size: 19px; margin: 24px 0 8px; }
 p { margin: 0 0 14px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; background: var(--ground); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
 .lead { font-size: 19px; color: var(--muted); margin-bottom: 8px; }
 .ui { font-weight: 600; background: var(--olive-soft); padding: 1px 7px; border-radius: 6px; white-space: nowrap; }
 kbd { font: 600 13px/1 "IBM Plex Sans Arabic", sans-serif; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 3px 6px; background: var(--ground); }
@@ -51,6 +56,7 @@ kbd { font: 600 13px/1 "IBM Plex Sans Arabic", sans-serif; border: 1px solid var
 .steps li { counter-increment: s; position: relative; padding-inline-start: 44px; min-height: 30px; }
 .steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 1px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--olive); color: var(--olive); font: 700 15px/26px "IBM Plex Sans Arabic", sans-serif; text-align: center; }
 .plain { padding-inline-start: 20px; margin: 0 0 18px; display: grid; gap: 8px; }
+.steps ul, .plain ul { margin: 8px 0 4px; padding-inline-start: 20px; display: grid; gap: 6px; list-style: disc; }
 .note { background: var(--ground); border-inline-start: 4px solid var(--olive); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 16px; margin-top: 18px; }
 [dir="rtl"] .note { border-radius: 10px 0 0 10px; }
 .device { background: var(--olive-soft); border: 1px solid var(--line); padding: 12px 16px; border-radius: 10px; margin: 18px 0; }

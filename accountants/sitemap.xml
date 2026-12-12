@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://accountants.sirobusiness.com/</loc></url>
-<url><loc>https://accountants.sirobusiness.com/apply.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://accountants.sirobusiness.com/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://accountants.sirobusiness.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://accountants.sirobusiness.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://accountants.sirobusiness.com/"/>
+  </url>
+  <url>
+    <loc>https://accountants.sirobusiness.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://accountants.sirobusiness.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://accountants.sirobusiness.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://accountants.sirobusiness.com/"/>
+  </url>
+  <url>
+    <loc>https://accountants.sirobusiness.com/apply.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://accountants.sirobusiness.com/apply.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://accountants.sirobusiness.com/en/apply.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://accountants.sirobusiness.com/apply.html"/>
+  </url>
+  <url>
+    <loc>https://accountants.sirobusiness.com/en/apply.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://accountants.sirobusiness.com/apply.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://accountants.sirobusiness.com/en/apply.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://accountants.sirobusiness.com/apply.html"/>
+  </url>
 </urlset>
