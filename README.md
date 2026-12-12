@@ -20,4 +20,4 @@
 
 ---
 
-Siro is a free Syrian business management system (sales, purchases, inventory, accounting, point of sale) that runs offline. Download: https://sirobusiness.com/download/Siro-Setup.exe (always the latest version). Android app: https://play.google.com/store/apps/details?id=com.habrah.siro. Free to use and share unmodified; see LICENSE.txt. Help centre: https://sirobusiness.com/guide/. This repository holds the website only; guide/ is generated from the program's repository, do not edit it here.
+Siro is a free Syrian business management system (sales, purchases, inventory, accounting, point of sale) that runs offline. English site: https://sirobusiness.com/en/. Download: https://sirobusiness.com/download/Siro-Setup.exe (always the latest version). Android app: https://play.google.com/store/apps/details?id=com.habrah.siro. Free to use and share unmodified; see LICENSE.txt. Help centre: https://sirobusiness.com/guide/. This repository holds the website only; guide/ is generated from the program's repository, do not edit it here.
