@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* which download fits this device (copy in Siro's scripts/help.mjs): `handheld` a phone, tablet or Chromebook (an iPad says it is a Mac, but has touch; Android's «desktop site» says Linux, but not to userAgentData), `ios` an iPhone or iPad (the App Store), `mac` a Mac (the .dmg), `nowin` Linux, `win` Windows 10/11 (only the .exe), `oldwin` Windows 7/8 (Chrome says «NT 10.0» there, platformVersion 0.x tells) */(()=>{const n=navigator,u=n.userAgent,d=n.userAgentData,c=document.documentElement.classList,ios=/iPhone|iPad|iPod/.test(u)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(ios)c.add("ios");if(ios||/Android|Mobile|CrOS/i.test(u)||/Android/.test(d&&d.platform))c.add("handheld");else if(/Macintosh/.test(u))c.add("mac");else if(!/Windows/.test(u))c.add("nowin");else if(/Windows NT [56]\./.test(u))c.add("oldwin");else{c.add("win");if(d&&d.platform==="Windows"&&d.getHighEntropyValues)d.getHighEntropyValues(["platformVersion"]).then(v=>{if(/^0\./.test(v.platformVersion))c.replace("win","oldwin")},()=>{})}})();</script>
 <title>Siro: Free Accounting, Inventory &amp; POS Software for Shops and Companies in Syria</title>
-<meta name="description" content="Free accounting, inventory, point-of-sale and specialized ERP modules for 21 trades in Syria on Windows, Mac, Android and iPhone: shops, pharmacies, gold &amp; jewelry, restaurants, contracting &amp; solar, schools, dental clinics, currency exchange, transport and weaving — in Syrian pounds and US dollars, offline.">
+<meta name="description" content="Free accounting, inventory, point-of-sale and specialized ERP modules for 23 trades in Syria on Windows, Mac, Android and iPhone: shops, pharmacies, gold &amp; jewelry, restaurants, contracting &amp; solar, schools, dental clinics, currency exchange, transport, real estate and weaving — in Syrian pounds and US dollars, offline.">
 <link rel="canonical" href="https://sirobusiness.com/en/">
 <link rel="alternate" hreflang="ar" href="https://sirobusiness.com/">
 <link rel="alternate" hreflang="en" href="https://sirobusiness.com/en/">
@@ -14,12 +14,12 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://sirobusiness.com/#org","name":"سيرو","alternateName":"Siro","url":"https://sirobusiness.com/","logo":"https://sirobusiness.com/img/apple-touch-icon.png","sameAs":["https://www.youtube.com/@siro-sy","https://www.facebook.com/siro.business","https://play.google.com/store/apps/details?id=com.habrah.siro","https://apps.apple.com/app/id6825993028","https://apps.microsoft.com/detail/XPFD8M60P1GMW0"]},
 {"@type":"WebSite","@id":"https://sirobusiness.com/en/#site","name":"Siro","url":"https://sirobusiness.com/en/","inLanguage":"en","publisher":{"@id":"https://sirobusiness.com/#org"}},
-{"@type":"SoftwareApplication","name":"Siro","alternateName":["سيرو","Siro ERP"],"url":"https://sirobusiness.com/en/","applicationCategory":"BusinessApplication","applicationSubCategory":"Modular ERP system for 21 trades: accounting, inventory, POS, pharmacies, gold & jewelry, restaurants, contracting & solar energy, schools, dental clinics, currency exchange, transport, weaving and manufacturing","operatingSystem":"Windows, macOS, Android, iOS","inLanguage":["ar","en"],"description":"Free accounting and ERP software with specialized modules for 21 trades in Syria on Windows, Mac, Android and iPhone: sales and POS, inventory, pharmacies, gold and jewelry, restaurants, contracting and solar energy, schools, dental clinics, currency exchange and remittances, transport and shipping, weaving and manufacturing — in Syrian pounds and US dollars, offline.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og-en.png?v=1","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
+{"@type":"SoftwareApplication","name":"Siro","alternateName":["سيرو","Siro ERP"],"url":"https://sirobusiness.com/en/","applicationCategory":"BusinessApplication","applicationSubCategory":"Modular ERP system for 23 trades: accounting, inventory, POS, pharmacies, gold & jewelry, restaurants, contracting & solar energy, schools, dental clinics, currency exchange, transport, real estate, weaving and manufacturing","operatingSystem":"Windows, macOS, Android, iOS","inLanguage":["ar","en"],"description":"Free accounting and ERP software with specialized modules for 23 trades in Syria on Windows, Mac, Android and iPhone: sales and POS, inventory, pharmacies, gold and jewelry, restaurants, contracting and solar energy, schools, dental clinics, currency exchange and remittances, transport and shipping, real estate leases, weaving and manufacturing — in Syrian pounds and US dollars, offline.","downloadUrl":"https://sirobusiness.com/download/Siro-Setup.exe","image":"https://sirobusiness.com/og-en.png?v=2","offers":{"@type":"Offer","price":"0","priceCurrency":"SYP"},"publisher":{"@id":"https://sirobusiness.com/#org"}},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"If Siro or its support ever stops, does my business stop?","acceptedAnswer":{"@type":"Answer","text":"No. Siro is neither a subscription nor a cloud-only service: it runs entirely on your computer or phone, with no activation, no expiry date, and no server of ours required to operate. Even if everything on our side stopped, the copy installed on your devices would keep working just as it does today."}},
 {"@type":"Question","name":"Who owns my data, and can I export it?","acceptedAnswer":{"@type":"Answer","text":"Your data is yours alone, saved on your own devices rather than on our servers, and Siro never sends your business data to us. Items, customers, suppliers, students and patients export to Excel; entries, balances and the trial balance export from Reports; and backups are encrypted with a password only you know."}},
-{"@type":"Question","name":"Is Siro an ERP system?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every part of the business lives in one program and one database, and every operation posts automatically to accounting: sales and POS, purchases, inventory and warehouses, manufacturing and weaving, pharmacies, gold and jewelry, contracting and solar energy, restaurants, currency exchange and remittances, schools and institutes, dental clinics, transport and shipping, travel, rental and salons, customers and suppliers, employees and payroll, and reports."}},
-{"@type":"Question","name":"Who is behind Siro?","acceptedAnswer":{"@type":"Answer","text":"Siro is published by Habrah LLC, a company officially registered in the United States, which digitally signs and publishes Siro's apps. Where the company is registered does not affect your daily work because Siro needs no server to run."}},
+{"@type":"Question","name":"Is Siro an ERP system?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every part of the business lives in one program and one database, and every operation posts automatically to accounting: sales and POS, purchases, inventory and warehouses, manufacturing and weaving, pharmacies, gold and jewelry, contracting and solar energy, restaurants, currency exchange and remittances, schools and institutes, dental clinics, transport and shipping, property leases, travel, rental and salons, customers and suppliers, employees and payroll, and reports."}},
+{"@type":"Question","name":"Who is behind Siro?","acceptedAnswer":{"@type":"Answer","text":"Siro is published by Habrah LLC, a company officially registered in the United States, which digitally signs and publishes Siro's apps. We are opening a branch in Syria, and once its registration is complete we will apply for the software's licence from the Syrian Ministry of Finance. Where the company is registered does not affect your daily work because Siro needs no server to run."}},
 {"@type":"Question","name":"How are feedback and updates handled, and how do you ensure accounting accuracy?","acceptedAnswer":{"@type":"Answer","text":"Updates are free and reach devices automatically, and most recent additions came directly from merchants' and accountants' notes via the in-app help button. Every release passes thousands of automated tests and an upgrade check on real databases before publishing, and inside the program itself you have Books Check and Profit Explained to verify the trial balance, inventory and currency balances."}}
 ]}
 ]}</script>
@@ -30,14 +30,14 @@
 <meta property="og:url" content="https://sirobusiness.com/en/">
 <meta property="og:title" content="Siro: Invoices, inventory and accounts, free">
 <meta property="og:description" content="Sales, inventory, accounting and POS on Windows, Mac, Android and iPhone. Works offline, completely free.">
-<meta property="og:image" content="https://sirobusiness.com/og-en.png?v=1">
+<meta property="og:image" content="https://sirobusiness.com/og-en.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Siro receipt listing every module at 0 SYP stamped FREE, next to the phone app">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Siro: Invoices, inventory and accounts, free">
 <meta name="twitter:description" content="Sales, inventory, accounting and POS on Windows, Mac, Android and iPhone. Works offline, completely free.">
-<meta name="twitter:image" content="https://sirobusiness.com/og-en.png?v=1">
+<meta name="twitter:image" content="https://sirobusiness.com/og-en.png?v=2">
 <meta name="theme-color" content="#0b3d2e">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/img/icon-64.png" type="image/png">
@@ -251,7 +251,7 @@
     <div class="wrap hero">
       <div>
         <h1>All your business software, free.</h1>
-        <p class="lead">Accounting and specialized modules for 21 trades in Syria: shops and supermarkets, pharmacies, gold and jewelry, restaurants, contracting and solar energy, schools, dental clinics, currency exchange, transport, weaving and factories. On computer and phone, works offline, and your data stays with you.</p>
+        <p class="lead">Accounting and specialized modules for 23 trades in Syria: shops and supermarkets, pharmacies, gold and jewelry, restaurants, contracting and solar energy, schools, dental clinics, currency exchange, transport, real estate, weaving and factories. On computer and phone, works offline, and your data stays with you.</p>
         <div class="cta">
           <a class="btn" id="download" href="/download/Siro-Setup.exe">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.4 10.4 4.4v7.1H3zm8.4-1.1L21 3v8.5h-9.6zM3 12.5h7.4v7.1L3 18.6zm8.4 0H21V21l-9.6-1.3z"/></svg>
@@ -273,8 +273,8 @@
           <p class="meta pc-only-note">The Windows version is for computers: open this page on your PC to download it.</p>
           <p class="meta ios-note">Also available on Android via Google Play, and on Windows 10/11 and Mac computers.</p>
           <p class="meta mac-note"><span id="mac-meta">For Mac with Apple silicon (M1 and newer) · macOS 12 or later</span> · <a id="mac-other" href="/download/Siro-x64.dmg">Using an Intel Mac?</a></p>
-          <p class="meta nowin-note">The desktop program runs on Windows 10/11 and Mac (not Linux): download it on a Windows PC or Mac, or use the Android app.</p>
-          <p class="meta oldwin-note">This PC runs Windows 7 or 8, and Siro requires Windows 10 or 11. Download it on a newer PC, or use the Android app.</p>
+          <p class="meta nowin-note">The desktop program runs on Windows 10/11 and Mac (not Linux): download it on a Windows PC or Mac, or use the mobile app on Android or iPhone.</p>
+          <p class="meta oldwin-note">This PC runs Windows 7 or 8, and Siro requires Windows 10 or 11. Download it on a newer PC, or use the mobile app on Android or iPhone.</p>
           <p class="meta"><a id="how" href="/guide/start.html#install">How to install</a> · <a href="/guide/">Help</a> · <a href="/guide/new.html">What's new</a></p>
         </div>
       </div>
@@ -320,7 +320,7 @@
     <section class="shots" id="inside">
       <div class="wrap">
         <h2>What's inside</h2>
-        <p class="intro">Real screenshots from a demo grocery shop and weaving mill — Arabic first, with full English interface and dark mode included.</p>
+        <p class="intro">Real screenshots from a demo grocery shop and weaving mill in Siro's English interface — Arabic RTL and dark mode are built in too.</p>
         <div class="device">
           <h3>On computer</h3>
           <div class="gallery">
@@ -331,7 +331,7 @@
         </div>
         <div class="device">
           <h3>For any trade: weaving mill</h3>
-          <p class="sub">Shop, pharmacy, goldsmith, restaurant, weaving mill, contracting company, school or dental clinic — the exact same app, with 21 specialized templates and modules so you only turn on what you need. Shown here is a weaving mill: each warp on its loom, its deliveries, weavers' pay, and invoicing by delivered metres.</p>
+          <p class="sub">Shop, pharmacy, goldsmith, restaurant, weaving mill, contracting company, school or dental clinic — the exact same app, with 23 specialized templates and modules so you only turn on what you need. Shown here is a weaving mill: each warp on its loom, its deliveries, weavers' pay, and invoicing by delivered metres.</p>
           <div class="gallery">
             <figure><img src="/img/mill-warp.webp?v=6" srcset="/img/mill-warp-720.webp?v=6 720w, /img/mill-warp.webp?v=6 1280w, /img/mill-warp-2560.webp?v=6 2560w" sizes="(max-width: 860px) calc(100vw - 32px), (max-width: 1152px) calc((100vw - 54px) * 2 / 3), 732px" width="1280" height="800" loading="lazy" alt="Weaving mill screen: a customer's warp on a loom, delivered metres, work value, weavers' pay, profit and invoicing"><figcaption>Weaving mill: each warp with its deliveries, wages, profit and invoicing on delivered metres.</figcaption></figure>
             <figure class="inv"><img src="/img/mill-order.webp?v=6" srcset="/img/mill-order-680.webp?v=6 680w, /img/mill-order.webp?v=6 1188w" sizes="310px" width="1188" height="1598" loading="lazy" alt="Printed weaving work order for the customer showing warp, loom, reed, rate, deliveries and work value"><figcaption>Printed customer work order with deliveries and work value.</figcaption></figure>
@@ -363,15 +363,17 @@
           <div><dt><a href="/guide/money.html#exchange">Currency Exchange &amp; Remittances</a></dt><dd>Buy/sell rate board, separate cash boxes per currency with daily FX trading profit, multi-currency correspondent agent accounts, inter-agent clearing and coverage, automatic commission tiers, and payout controls with receipts.</dd></div>
           <div><dt><a href="/guide/fleet.html">Transport, Fleet &amp; Shipping</a></dt><dd>Truck trips, driver revenue shares and per-vehicle profit, consolidated waybills, parcel tracking, trip manifests and COD collection, fuel station accounts and reports, odometer and tyre tracking, and licence and oil-change alerts.</dd></div>
           <div><dt><a href="/guide/weaving.html">Weaving Mills &amp; Manufacturing</a></dt><dd>Customer warps (delivered metres × dents × rate), own-account weaving, yarn issuance, dyeing houses, roll barcodes and weavers' wages — alongside full BOMs, work centres, production stages, quality inspections and equipment maintenance.</dd></div>
-          <div><dt><a href="/guide/service.html">Repair, Equipment Rental &amp; Travel</a></dt><dd>Phone and electronics repair centres (intake inspection, barcode tickets, WhatsApp customer approval, warranties and technician commissions), machinery and equipment rental with booking calendars and deposits, and travel agencies with group tours, Hajj and Umrah.</dd></div>
+          <div><dt><a href="/guide/service.html">Repair, Mobile Shops, Equipment Rental &amp; Travel</a></dt><dd>Phone and electronics repair centres (intake inspection, barcode tickets, WhatsApp customer approval, warranties and technician commissions), mobile and top-up shops (bundles, IMEI serial tracking and transfers), machinery and equipment rental with booking calendars and deposits, and travel agencies with group tours, Hajj and Umrah.</dd></div>
+          <div><dt><a href="/guide/properties.html">Real Estate &amp; Property Leases</a></dt><dd>Register apartments, shops and offices (furnished with furniture inventory or unfurnished), 1/3/6/12-month or prepaid leases, refundable security deposits (2905), move-in and move-out inspections, management commissions and per-owner statements.</dd></div>
           <div><dt><a href="/guide/appointments.html">Salons, Gyms &amp; Apparel</a></dt><dd>Room and device bookings, session packages and specialist commissions for beauty and laser clinics; gym memberships with freezes and barcode check-in (<a href="/guide/contracts.html">Subscriptions</a>); and colour × size × season matrices for clothing and footwear.</dd></div>
+          <div><dt><a href="/guide/people.html">Employees, Payroll &amp; Sales Reps</a></dt><dd>Employee records, shifts, attendance and fingerprint devices, leaves, advances, end-of-service benefits and payroll linked to accounting — alongside van-sales reps, territories, commissions and cash custody.</dd></div>
           <div><dt><a href="/guide/money.html">Accounting &amp; Reports</a></dt><dd>Every operation posts on its own in the new Syrian pound and qirsh (or USD books): receipt and payment vouchers, USD and Sham Cash boxes, daily summary across all drawers, fixed assets and depreciation (including pre-Siro history), Books Check and Profit Explained, year-end closing, income statement, balance sheet, trial balance and unified chart of accounts.</dd></div>
           <div><dt><a href="/guide/phone.html">Phone App &amp; Branches</a></dt><dd>Almost the entire desktop program in your pocket — runs standalone with no PC, or as a branch or sales rep syncing over your local network or encrypted via your own Google Drive.</dd></div>
-          <div><dt><a href="/guide/backup.html">Security &amp; Backups</a></dt><dd>Fine-grained role permissions hiding costs, boxes or restricting reps to their own customers, a complete audit trail, approval workflows before posting, two-factor authentication and app lock, plus daily automatic encrypted backups transferable between phone, PC and Google Drive.</dd></div>
+          <div><dt><a href="/guide/backup.html">Security &amp; Backups</a></dt><dd>Fine-grained role permissions hiding costs, boxes or restricting reps to their own customers, a complete audit trail, approval workflows before posting, accounting period locks and app PIN lock, plus daily automatic encrypted backups transferable between phone, PC and Google Drive.</dd></div>
           <div><dt><a href="/guide/excel.html">Moving from Another Program</a></dt><dd>Import items, customers, suppliers, opening balances, fixed assets and BOMs from ready-made Excel templates with a line-by-line preview before saving, or paste rows from Excel straight into invoices, orders and BOMs.</dd></div>
           <div><dt><a href="/guide/help.html#voice">Voice &amp; Built-in Help Assistant</a></dt><dd>A help button on every screen: ask by typing or voice to get answers from the guide, and with your permission it can read your books (sales, balances, payroll). Feature requests and bug reports go straight to the developer, and replies arrive inside the app once ready in a free automatic update.</dd></div>
         </dl>
-        <p class="more">Step-by-step guides and troubleshooting: <a href="/guide/">Help centre</a> · Everything added in recent releases: <a href="/guide/new.html">What's new</a>.</p>
+        <p class="more">Step-by-step guides and troubleshooting (in Arabic): <a href="/guide/">Help centre</a> · Everything added in recent releases: <a href="/guide/new.html">What's new</a>.</p>
       </div>
     </section>
 
@@ -399,7 +401,7 @@
           <summary>Is Siro an ERP system?</summary>
           <p>Yes. Every department of the company lives in one program and one database, and every operation posts automatically to accounting:</p>
           <ul>
-            <li>Sales and POS, purchases, inventory and warehouses, manufacturing and weaving, pharmacies, gold and jewelry, contracting and solar energy, restaurants, currency exchange and remittances, schools and institutes, dental clinics, transport and shipping, travel, rental and salons, customers and suppliers, employees and payroll, and reports.</li>
+            <li>Sales and POS, purchases, inventory and warehouses, manufacturing and weaving, pharmacies, gold and jewelry, contracting and solar energy, restaurants, currency exchange and remittances, schools and institutes, dental clinics, transport and shipping, property leases, travel, rental and salons, customers and suppliers, employees and payroll, and reports.</li>
             <li>You turn on the modules your business needs, leave the rest off, and give each employee access only to their own section.</li>
             <li>Built for shops, schools, clinics and small-to-medium companies, on computer and phone, working offline.</li>
             <li>Each company has its own database file, so there are no consolidated financial statements across multiple companies.</li>
