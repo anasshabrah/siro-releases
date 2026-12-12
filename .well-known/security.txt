@@ -1,0 +1,4 @@
+Contact: mailto:anas@habrah.co
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: ar, en
+Canonical: https://sirobusiness.com/.well-known/security.txt
