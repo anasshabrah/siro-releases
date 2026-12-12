@@ -25,9 +25,6 @@ img { max-width: 100%; height: auto; display: block; }
 .brand img { width: 34px; height: 34px; border-radius: 9px; }
 .crumb { color: var(--muted); text-decoration: none; font-size: 16px; padding-inline-start: 18px; border-inline-start: 1px solid var(--line); }
 .crumb:hover { color: var(--ink); }
-.lang { margin-inline-start: auto; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
-.lang:hover { color: var(--ink); }
-.lang + .dl { margin-inline-start: 0; }
 .dl { margin-inline-start: auto; background: var(--olive); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 18px; border-radius: 10px; }
 @media (prefers-color-scheme: dark) { .dl { color: #102015; } }
 
