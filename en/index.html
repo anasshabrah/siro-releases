@@ -181,6 +181,7 @@
   /* «رأيك بسيرو»: opinions users sent from the app and the owner approved (support.sirobusiness.com/api/reviews), hidden until one arrives */
   .says { padding: 0 0 64px; }
   .says h2 { margin: 0 0 18px; }
+  .says .play { margin: 36px 0 18px; font-size: 20px; }
   .says ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .says li { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; box-shadow: 0 10px 24px rgba(22, 32, 27, .06); display: flex; flex-direction: column; gap: 10px; }
   .says .stars { color: #C8A45C; letter-spacing: 2px; font-size: 18px; }
@@ -309,11 +310,21 @@
       </div>
     </section>
 
-    <section class="says" id="says" aria-labelledby="says-title" hidden>
+    <section class="says" id="says" aria-labelledby="says-title">
       <div class="wrap">
         <h2 id="says-title">What users say</h2>
         <ul id="says-list"></ul>
-        <p class="note">Real reviews written inside the program («Your review of Siro» in the help window) and shared with their authors' consent.</p>
+        <p class="note" id="says-note" hidden>Real reviews written inside the program («Your review of Siro» in the help window) and shared with their authors' consent.</p>
+        <h3 class="play">From Google Play</h3>
+        <ul>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">شكرا للمجهود برنامج قليل عليه خمس نجوم</q><cite><b translate="no">نور الدين</b> · Google Play</cite></li>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">جهود عظيمة للتحديث و تفادي الثغرات ممتاز و شامل بارك الله بكم</q><cite><b translate="no">Sam MDAW</b> · Google Play</cite></li>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">رائع جدا مستوفي كل الخدمات المحاسبية</q><cite><b translate="no">Hassan Alkobili</b> · Google Play</cite></li>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">الأفضل بلا منازع ، مجاني و بلا إعلانات</q><cite><b translate="no">Abd Noury</b> · Google Play</cite></li>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">رائع و شامل</q><cite><b translate="no">الحسني للإتصالات</b> · Google Play</cite></li>
+          <li><span class="stars" aria-label="5 / 5">★★★★★</span><q dir="auto" lang="ar">برنام اكتر من رائع ولا يحتوي على تعقيدات سهل الاستخدام</q><cite><b translate="no">Tarik Alhamuwd</b> · Google Play</cite></li>
+        </ul>
+        <p class="note">Chosen from Siro's reviews on Google Play, as their authors wrote them. <a href="https://play.google.com/store/apps/details?id=com.habrah.siro&hl=en&showAllReviews=true">All reviews on Google Play</a></p>
       </div>
     </section>
 
@@ -480,7 +491,7 @@
     })
     .catch(() => {});
 
-  // «رأيك بسيرو»: what users wrote from the app and the owner approved; the band stays hidden until there is one
+  // «رأيك بسيرو»: what users wrote from the app and the owner approved; their note stays hidden until there is one; Google Play's reviews stand under them
   fetch("https://support.sirobusiness.com/api/reviews")
     .then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((list) => {
@@ -496,7 +507,7 @@
         cite.append((v.en?.name ?? v.name) ? (v.en?.name ?? v.name) + " · " : "", b, " · " + [v.en?.trade ?? v.trade, v.en?.city ?? v.city].filter(Boolean).join(" · "));
         li.append(stars, q, cite); ul.append(li);
       }
-      if (ul.children.length) document.getElementById("says").hidden = false;
+      if (ul.children.length) document.getElementById("says-note").hidden = false;
     })
     .catch(() => {});
   // The numbers band: shown only when stats.json (deploy/site/stats.py in Siro, hourly) answers. Nothing is ever made up.
