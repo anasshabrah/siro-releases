@@ -274,7 +274,7 @@
           <p class="meta" id="meta">ويندوز 10 أو 11 · نحو 110 ميغابايت</p>
           <p class="meta pc-only-note">نسخة ويندوز للكمبيوتر: افتح هذه الصفحة من الكمبيوتر لتحميلها.</p>
           <p class="meta ios-note">متوفر أيضاً على أندرويد من Google Play، وعلى كمبيوتر ويندوز 10 أو 11 وماك.</p>
-          <p class="meta mac-note"><span id="mac-meta">لماك بشريحة Apple (M1 وما بعدها) · macOS 12 أو أحدث</span> · <a id="mac-other" href="download/Siro-x64.dmg">جهازك بمعالج Intel؟</a></p>
+          <p class="meta mac-note"><span id="mac-meta">لماك بشريحة Apple (M1 وما بعدها) · macOS 13 أو أحدث</span> · <a id="mac-other" href="download/Siro-x64.dmg">جهازك بمعالج Intel؟</a></p>
           <p class="meta nowin-note">برنامج الكمبيوتر لويندوز 10 أو 11 وماك، ولا يعمل على لينكس: حمّل نسخة ويندوز أو ماك على كمبيوتر منهما، أو استعمل تطبيق الجوال على أندرويد أو آيفون.</p>
           <p class="meta oldwin-note">هذا الكمبيوتر بويندوز 7 أو 8، وسيرو يحتاج ويندوز 10 أو 11 فلن يعمل عليه. حمّل نسخة ويندوز على كمبيوتر أحدث، أو استعمل تطبيق الجوال على أندرويد أو آيفون.</p>
           <p class="meta"><a id="how" href="guide/start-install.html">طريقة التثبيت</a> · <a href="guide/">المساعدة</a> · <a href="guide/new.html">ما الجديد</a></p>
@@ -472,7 +472,7 @@
   // a Mac: every browser says «Intel Mac OS X»; Chrome and Edge tell the real chip, Safari does not (Apple silicon is the default, the link under it the other)
   const intelMac = () => {
     document.getElementById("mac-download").href = "download/Siro-x64.dmg";
-    document.getElementById("mac-meta").textContent = "لماك بمعالج Intel · macOS 12 أو أحدث";
+    document.getElementById("mac-meta").textContent = "لماك بمعالج Intel · macOS 13 أو أحدث";
     const o = document.getElementById("mac-other"); o.href = "download/Siro-arm64.dmg"; o.textContent = "جهازك بشريحة Apple؟";
   };
   if (cls.contains("mac") && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)

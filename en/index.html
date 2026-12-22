@@ -273,7 +273,7 @@
           <p class="meta" id="meta">Windows 10 or 11 · about 110 MB</p>
           <p class="meta pc-only-note">The Windows version is for computers: open this page on your PC to download it.</p>
           <p class="meta ios-note">Also available on Android via Google Play, and on Windows 10/11 and Mac computers.</p>
-          <p class="meta mac-note"><span id="mac-meta">For Mac with Apple silicon (M1 and newer) · macOS 12 or later</span> · <a id="mac-other" href="/download/Siro-x64.dmg">Using an Intel Mac?</a></p>
+          <p class="meta mac-note"><span id="mac-meta">For Mac with Apple silicon (M1 and newer) · macOS 13 or later</span> · <a id="mac-other" href="/download/Siro-x64.dmg">Using an Intel Mac?</a></p>
           <p class="meta nowin-note">The desktop program runs on Windows 10/11 and Mac (not Linux): download it on a Windows PC or Mac, or use the mobile app on Android or iPhone.</p>
           <p class="meta oldwin-note">This PC runs Windows 7 or 8, and Siro requires Windows 10 or 11. Download it on a newer PC, or use the mobile app on Android or iPhone.</p>
           <p class="meta"><a id="how" href="/en/guide/start-install.html">How to install</a> · <a href="/en/guide/">Help</a> · <a href="/en/guide/new.html">What's new</a></p>
@@ -469,7 +469,7 @@
   // a Mac: every browser says «Intel Mac OS X»; Chrome and Edge tell the real chip, Safari does not (Apple silicon is the default, the link under it the other)
   const intelMac = () => {
     document.getElementById("mac-download").href = "/download/Siro-x64.dmg";
-    document.getElementById("mac-meta").textContent = "For Intel Mac · macOS 12 or later";
+    document.getElementById("mac-meta").textContent = "For Intel Mac · macOS 13 or later";
     const o = document.getElementById("mac-other"); o.href = "/download/Siro-arm64.dmg"; o.textContent = "Using Apple silicon?";
   };
   if (cls.contains("mac") && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
