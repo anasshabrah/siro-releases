@@ -497,7 +497,7 @@
     .then((list) => {
       if (!Array.isArray(list) || !list.length) return;
       const ul = document.getElementById("says-list");
-      for (const v of list.slice(0, 6)) {
+      for (const v of list.slice(0, 12)) {
         const txt = v.en?.text ?? (!/[\u0600-\u06FF]/.test(v.text) ? v.text : null);
         if (!txt) continue;
         const li = document.createElement("li");

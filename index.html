@@ -500,7 +500,7 @@
     .then((list) => {
       if (!Array.isArray(list) || !list.length) return;
       const ul = document.getElementById("says-list");
-      for (const v of list.slice(0, 6)) {
+      for (const v of list.slice(0, 12)) {
         const li = document.createElement("li");
         const stars = document.createElement("span"); stars.className = "stars"; stars.textContent = "★".repeat(v.stars) + "☆".repeat(5 - v.stars); stars.setAttribute("aria-label", v.stars + " / 5");
         // a review the size of a card: one paragraph, at most 150 letters, cut at a word
