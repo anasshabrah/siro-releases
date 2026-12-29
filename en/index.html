@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<!--site:policy--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f5J3tS2t/bRjCDrHn/YjGsleihNlBMOld+M1j4uaYa0=' 'sha256-MXgjpfX0bo75KbVw0kIeDoRe2y02rk5dj0Nl72ygEbQ=' 'sha256-2CbKUYY+afAybiZlyEfGJrmEN+KzNlSUqBfhKGmUU/A=' https://connect.facebook.net; connect-src 'self' https://support.sirobusiness.com https://connect.facebook.net https://www.facebook.com; img-src 'self' https://www.facebook.com; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'"><!--/site:policy-->
+<!--site:policy--><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f5J3tS2t/bRjCDrHn/YjGsleihNlBMOld+M1j4uaYa0=' 'sha256-MXgjpfX0bo75KbVw0kIeDoRe2y02rk5dj0Nl72ygEbQ=' 'sha256-2CbKUYY+afAybiZlyEfGJrmEN+KzNlSUqBfhKGmUU/A=' https://connect.facebook.net https://static.cloudflareinsights.com; connect-src 'self' https://support.sirobusiness.com https://connect.facebook.net https://www.facebook.com https://cloudflareinsights.com; img-src 'self' https://www.facebook.com; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action https://www.facebook.com/tr/; frame-src https://www.facebook.com"><!--/site:policy-->
 <script>/* the site moved: old github.io links land on the same page at sirobusiness.com */if(location.hostname.endsWith("github.io"))location.replace("https://sirobusiness.com"+location.pathname.replace(/^\/siro-releases/,"")+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* which download fits this device (copy in Siro's scripts/help.mjs): `handheld` a phone, tablet or Chromebook (an iPad says it is a Mac, but has touch; Android's «desktop site» says Linux, but not to userAgentData), `ios` an iPhone or iPad (the App Store), `mac` a Mac (the .dmg), `nowin` Linux, `win` Windows 10/11 (only the .exe), `oldwin` Windows 7/8 (Chrome says «NT 10.0» there, platformVersion 0.x tells) */(()=>{const n=navigator,u=n.userAgent,d=n.userAgentData,c=document.documentElement.classList,ios=/iPhone|iPad|iPod/.test(u)||(n.platform==="MacIntel"&&n.maxTouchPoints>1);if(ios)c.add("ios");if(ios||/Android|Mobile|CrOS/i.test(u)||/Android/.test(d&&d.platform))c.add("handheld");else if(/Macintosh/.test(u))c.add("mac");else if(!/Windows/.test(u))c.add("nowin");else if(/Windows NT [56]\./.test(u))c.add("oldwin");else{c.add("win");if(d&&d.platform==="Windows"&&d.getHighEntropyValues)d.getHighEntropyValues(["platformVersion"]).then(v=>{if(/^0\./.test(v.platformVersion))c.replace("win","oldwin")},()=>{})}})();</script>
@@ -425,7 +425,7 @@
         <h2>Get in touch</h2>
         <p>Have a question, a suggestion, or something that did not work as expected? Write to us directly.</p>
         <div class="links">
-          <a href="mailto:anas@habrah.co?subject=Siro">Email <span dir="ltr">anas@habrah.co</span></a>
+          <!--email_off--><a href="mailto:anas@habrah.co?subject=Siro">Email <span dir="ltr">anas@habrah.co</span></a><!--/email_off-->
         </div>
       </div>
     </section>
