@@ -1,0 +1,2265 @@
+openapi: 3.1.0
+info:
+  title: DeX Merchant API
+  version: "1.4.0"
+  description: |
+    REST API that lets any DeX store integrate with external systems (ERP, accounting,
+    inventory management, a supplier's catalogue for dropshipping). The API is generic and
+    available to every merchant on the platform. A step-by-step guide (Arabic), including the
+    full dropshipping flow, is at https://dex.sy/developers.
+
+    ## Partner apps in short (e.g. an accounting/POS app)
+    1. Connect: send the merchant to `https://dex.sy/connect/authorize` (OAuth 2.0 authorization
+       code + PKCE, see "Partner apps" below) and trade the returned code at `POST /connect/token`
+       for a store API key. A merchant without a DeX store signs up through
+       `https://dex.sy/auth/merchant-register?partner=<client_id>&next=<authorize URL>` and lands
+       on the consent page afterwards.
+    2. Check room: `GET /store` returns the plan's `limits` (products, categories, storage).
+    3. Push the catalogue: `POST /media` for each photo, `POST /categories` and
+       `POST /categories/{id}/subcategories`, then `POST /products/bulk` (100 per call, each item
+       with your own `client_ref` so a retried batch never duplicates).
+    4. Pull orders (`GET /orders?updated_since=`), including `returns` after delivery.
+
+    ## Dropshipping in short
+    1. Import the supplier catalogue: `POST /products` with `variants` (each with its own `sku`,
+       `price`, `stock_quantity` and photo), `images`, and a category from `GET /categories` /
+       `POST /categories`. Use the supplier's SKUs — SKUs are unique per store.
+    2. Keep prices and stock in step: `PATCH /products/bulk` with items addressed by `sku` (a
+       product's or a variant's), up to 500 per call.
+    3. Receive orders through the `order.created` / `order.updated` webhooks. Each line carries the
+       `sku` sold; forward it with the customer's address to the supplier. For ShamCash orders wait
+       for `payment_status: paid`.
+    4. When the supplier ships: `PATCH /orders/{id}` with `status: out_for_delivery` plus
+       `courier_name` / `tracking_url` (the customer sees them on their order page), then
+       `delivered` (or `rejected` when the customer refuses the parcel).
+
+    ## General
+    - Base path: `/api/v1` on the apex (`https://dex.sy/api/v1`) or on any store host
+      (e.g. `https://your-store.dex.sy/api/v1`). The authenticated store is determined
+      **entirely by the API key**, never by the host.
+    - HTTPS only. JSON (UTF-8): send `Content-Type: application/json`; request bodies are limited
+      to 2 MB. All timestamps are ISO 8601 in UTC.
+    - Unknown fields in a request body are ignored (dropped) — never stored, never an error.
+    - Every response carries an `X-Request-Id` header (an incoming `X-Request-Id` is echoed back).
+      Quote it when reporting a problem.
+    - Every response, errors included, carries `Dex-Api-Version` — the version of this document
+      (`info.version`) the server implements, e.g. `1.4.0`. Minor versions are additive.
+    - What changed on DeX (not only the API) is published as JSON at
+      `https://dex.sy/updates.json` (newest first, Arabic and English).
+
+    ## Authentication
+    Per-store API keys created in the merchant dashboard (`مفاتيح API`). The full key is shown
+    once at creation; only a SHA-256 hash is stored. Send it as
+    `Authorization: Bearer dex_sk_...`. Revoked keys stop working immediately. No
+    `Authorization: Bearer` header → `401 missing_api_key`; an unknown, malformed or revoked key →
+    `401 invalid_api_key`. Each key carries scopes (see the security scheme); calling an endpoint
+    without its scope → `403 missing_scope`. The platform can switch the API off
+    (`403 api_disabled`) or limit it to paid plans (`403 plan_not_allowed`); a store that is not
+    active gets `403 store_unavailable`.
+
+    The merchant's API keys page has a fixed address: `https://dex.sy/connect/api-keys` (it opens
+    the signed-in merchant's own dashboard page, on their store's host).
+
+    ## Partner apps (OAuth 2.0 authorization code + PKCE)
+    A registered partner app (a public client: no client secret) gets a store API key with the
+    merchant's consent, without the merchant copying a key by hand. Client ids, redirect URIs and
+    the scopes a client may ask for are registered with DeX (ask us). For `siro`: redirect URIs
+    `http://127.0.0.1:<any port>/api/dex/callback` and `siro://dex/connected`; scopes
+    `read_products`, `write_products`, `read_orders`, `write_orders`.
+    1. Create a `code_verifier` (43–128 characters of `A-Z a-z 0-9 - . _ ~`),
+       `code_challenge = BASE64URL(SHA256(code_verifier))` (no padding), and a random `state`.
+    2. Open in the browser:
+       `https://dex.sy/connect/authorize?client_id=siro&scope=read_products+write_products+read_orders+write_orders&redirect_uri=...&state=...&code_challenge=...&code_challenge_method=S256`
+       (`response_type=code` is optional). The merchant signs in (or signs up), sees the app's
+       name, their store and the scopes in words, and allows or denies. Only the store's owner or a
+       manager can connect it; a merchant with no store is offered to create one.
+    3. DeX redirects to `redirect_uri?code=...&state=...`. Check that `state` is yours. On refusal
+       it is `redirect_uri?error=access_denied&state=...`; an invalid request comes back as
+       `error=invalid_request` / `invalid_scope` / `unsupported_response_type` (with
+       `error_description`). An unknown `client_id` or an unregistered `redirect_uri` is never
+       redirected to: the merchant sees the error on dex.sy.
+    4. Within 10 minutes, `POST /connect/token` with `{code, code_verifier, redirect_uri}` (the
+       same `redirect_uri` as in step 2) → `{key, scopes, store}`. The key is an ordinary store API
+       key named after the app, with exactly the consented scopes; it is listed on the merchant's
+       API keys page, where it can be revoked. Store it like a password.
+
+    A code works once. Any mismatch (wrong verifier or redirect URI, expired or unknown code) is
+    `400 invalid_grant`, and a wrong verifier does not use the code up. Presenting a code that was
+    already exchanged is refused and revokes the key it produced (the code has leaked): start over.
+    Connecting again creates another key; a store has at most 20 active keys, and the consent page
+    says so before anything is issued.
+
+    ## Tenant isolation
+    Every query is scoped to the key's store. Accessing another store's resource returns
+    `404` (never `403`), so foreign resource existence is never revealed. A malformed id (not
+    24 hex characters) is rejected before any lookup with `422 validation_error`.
+
+    ## Differential sync
+    `GET /products`, `GET /orders` and `GET /customers` support `?updated_since=<ISO-8601>`
+    (inclusive comparison — the boundary record may repeat; consumers must handle replays), plus
+    `page`/`per_page` pagination (`per_page` 1–100, default 25; a larger value is rejected with
+    `422`, not capped) with the total in the `X-Total-Count` response header. These lists are
+    sorted by `updated_at` ascending, then `id` (stable for sync). `GET /webhooks` is not
+    paginated.
+
+    ## Idempotency
+    POST/PATCH accept an optional `Idempotency-Key` header (at most 200 characters, else
+    `422 invalid_idempotency_key`). Replaying the same key + payload within 24 hours returns the
+    stored response — same status and body, plus `Idempotency-Replayed: true` — without
+    repeating the side effect (records are kept for about 48 hours).
+    - Keys are scoped to the authenticated store, the HTTP method and the exact path, so the same
+      key on `PATCH /orders/A` and `PATCH /orders/B` never collides.
+    - Payloads are compared after validation (unknown fields dropped, defaults applied, key order
+      irrelevant). Same key + different payload → `409 idempotency_key_reused`.
+    - Same key while the first request is still running → `409 idempotency_processing`. A request
+      that has not answered within 60 seconds is presumed lost, and the next retry takes over.
+    - Authentication, scope, rate-limit and payload-validation failures are decided before the key
+      is looked at and are never stored. Every response the endpoint itself returns below 500 is
+      stored and replayed, including endpoint errors such as `409 invalid_transition` or
+      `422 invalid_category`. A 5xx is never stored, so a retry with the same key runs the request
+      again.
+
+    ## Rate limiting
+    Two fixed one-minute windows apply:
+    - **Per store:** 120 requests/minute by default (platform-configurable), counted for
+      authenticated requests. Their responses carry `X-RateLimit-Limit`, `X-RateLimit-Remaining`
+      and `X-RateLimit-Reset` (epoch seconds). Responses refused during authentication (`401`, and
+      `403 api_disabled` / `plan_not_allowed` / `store_unavailable`) do not.
+    - **Per client IP:** 60 requests/minute, counting only requests refused during
+      authentication (missing, invalid or revoked key, and the `403`s above) — the guard against
+      key guessing. Once an IP reaches it, every `/api/v1` request from that IP is refused until
+      the window resets, valid key or not, and that `429` carries only `Retry-After`. A request also
+      holds a slot in its IP's window while its key is being checked, so more than 60 simultaneous
+      requests from one IP are refused the same way.
+
+    An integration with a valid key is bounded by its store's limit alone, even when every call
+    comes from one host. Exceeding either limit returns `429 rate_limited` with `Retry-After`
+    (seconds).
+
+    ## Errors
+    Every error body is `{"error": {"code": "...", "message": "..."}}` with a lowercase
+    snake_case code:
+    - `400 bad_request` — the body is not valid JSON; `invalid_grant` — `POST /connect/token` only.
+    - `401 missing_api_key`, `invalid_api_key`.
+    - `403 missing_scope`, `api_disabled`, `plan_not_allowed`, `store_unavailable`,
+      `plan_limit_reached` (products or categories), `plan_storage_limit_reached`.
+    - `404 not_found` — always this one code: unknown ids, other stores' ids, unknown paths.
+    - `409 invalid_transition`, `order_has_active_shipment`, `order_not_out_for_delivery`,
+      `duplicate_sku`, `category_exists`, `idempotency_key_reused`, `idempotency_processing`,
+      `idempotency_incomplete`.
+    - `413 payload_too_large` — the body exceeds 2 MB (an image sent to `POST /media`: 10 MB).
+    - `422 validation_error` (payload, query or path; the message names the field, array index
+      included — e.g. `variants.1.option_values`), `invalid_category`, `invalid_subcategory`,
+      `invalid_brand`, `variant_product`, `invalid_image`, `invalid_webhook_url`, `webhook_limit`,
+      `invalid_idempotency_key`.
+    - `429 rate_limited`.
+    - `500 internal_error` (generic message).
+
+    Per-item codes in the `PATCH /products/bulk` 207 response: `not_found`, `ambiguous_sku`,
+    `variant_product`, `validation_error`. In the `POST /products/bulk` 207 response, any code
+    `POST /products` answers with (`validation_error`, `invalid_category`, `duplicate_sku`,
+    `invalid_image`, `plan_limit_reached`, …).
+
+    ## Webhooks
+    Outbound deliveries are POSTs signed with `X-Dex-Signature: sha256=<hex>` =
+    HMAC-SHA256(webhook secret, exact raw request body). 10s timeout; redirects are not followed.
+    Non-2xx (including 3xx)/connection/DNS/TLS/timeout failures retry after 1m, 5m, 30m, 2h, 6h,
+    24h (approximately — retries are picked up by a 30-second poll) with a stable `delivery_id`.
+    After the final failure the delivery is marked failed and the subscription flagged degraded;
+    it returns to `ok` on its next successful delivery. Deliveries still pending when a
+    subscription is deactivated or deleted fail without further retries. A manual resend (from
+    the dashboard) reuses the same delivery record and `delivery_id` and restarts the retry cycle.
+
+    ## Changelog
+    - **1.4.0** — additive, 1.0–1.3 consumers unaffected. Added for partner apps: OAuth 2.0
+      authorization code + PKCE (`https://dex.sy/connect/authorize`, `POST /connect/token`, error
+      `400 invalid_grant`); partner sign-up (`/auth/merchant-register?partner=&next=`);
+      `limits` on `GET /store`; `POST /categories/{id}/subcategories`; `POST /products/bulk`
+      (create up to 100, 207, per-item `client_ref`) and `Product.client_ref`; `POST /media`
+      (multipart photo upload → a url for `images` / `image_url`); `Order.returns` and
+      `OrderLine.returned_quantity`; the `Dex-Api-Version` response header; the fixed API keys
+      page address `https://dex.sy/connect/api-keys` and the `https://dex.sy/updates.json` feed.
+    - **1.3.0** — additive for readers; one stricter write rule. Added, for dropshipping:
+      product `variants` (create/replace, with stable variant ids, per-variant `sku`, `price`,
+      `compare_at_price`, `stock_quantity` and photo) and `options`; `subcategory` and `brand` on
+      products; `GET /products?sku=`; bulk items addressed by `sku` or `id` + `variant_id`, with
+      per-item codes `ambiguous_sku` and `variant_product`; `GET /categories`, `POST /categories`,
+      `GET /brands`; order-line `sku`; order `payment_status`, `paid_at`, `courier_name`,
+      `courier_phone`, `tracking_url`, and `PATCH /orders/{id}` setting those delivery details
+      (`409 order_not_out_for_delivery` before dispatch). `price` / `stock_quantity` on
+      `POST /products` are required only for a product without variants.
+      Stricter: a SKU you send must not already belong to another product or variant of the
+      store (`409 duplicate_sku`). Fixed: a body over 2 MB now reports `413 payload_too_large`
+      (was `bad_request`); validation messages keep array index 0 (`items.0.price`, was
+      `items.price`); the bulk refusal of a product-level price/stock on a variant product now
+      reports `variant_product` (was `validation_error`).
+    - **1.2.0** — additive, 1.0/1.1 consumers unaffected. Added product photos: optional `images`
+      on `POST /products` and `PATCH /products/{id}` (DeX downloads each link and keeps its own
+      copy), `Product.images` in responses and in `product.updated` payloads, and the errors
+      `422 invalid_image` and `403 plan_storage_limit_reached`. Newly documented fields and errors
+      that were already live: order-line `unit_label`, `variant_id`, `variant_label` and
+      `services`; `401 missing_api_key`, `403 plan_limit_reached`, `422 variant_product`,
+      `409 order_has_active_shipment` and the full error-code list.
+      Corrections (behaviour already live, previously documented wrongly): `stock_quantity` is a
+      number in half steps (multiples of 0.5), an order-line `quantity` can be `0.5` on a `kg`
+      line, and `half_kg` is no longer a product unit (retired 2026-09-19: writes reject it, older
+      order lines may still carry it).
+      Fixed: authenticated calls no longer count toward the per-IP limit (60/minute, now
+      documented), which meters only requests refused during authentication — it had held one
+      integration host to 60 requests/minute whatever its store's limit.
+    - **1.1.0** — additive, 1.0.0 consumers unaffected. Added `Order.discount_total`
+      (required, `0` when no discount) and `Order.coupon_code` (nullable); added `bunch`
+      (ربطة) to `UnitLabel`.
+servers:
+  - url: https://dex.sy/api/v1
+    description: Platform apex. Any store host works the same way; the API key selects the store.
+  - url: https://{store}.dex.sy/api/v1
+    variables:
+      store:
+        default: your-store
+        description: Any store subdomain — informational only; the API key selects the store.
+security:
+  - apiKey: []
+
+tags:
+  - name: Store
+  - name: Products
+  - name: Categories
+  - name: Media
+  - name: Orders
+  - name: Customers
+  - name: Webhooks
+  - name: Connect
+
+paths:
+  /store:
+    get:
+      tags: [Store]
+      summary: Identity of the authenticated store
+      description: The store is determined entirely from the API key. No scope required.
+      responses:
+        "200":
+          description: Store identity
+          headers:
+            X-RateLimit-Limit: { $ref: "#/components/headers/X-RateLimit-Limit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/X-RateLimit-Remaining" }
+            X-RateLimit-Reset: { $ref: "#/components/headers/X-RateLimit-Reset" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Store" }
+              example:
+                id: "6a5f1c2d3e4a5b6c7d8e9f01"
+                slug: "my-store"
+                name: "متجري"
+                plan: "pro"
+                currency: "SYP"
+                limits:
+                  products: { used: 120, max: 500 }
+                  categories: { used: 8, max: 50 }
+                  storage_bytes: { used: 52428800, max: 1073741824 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /products:
+    get:
+      tags: [Products]
+      summary: List products
+      description: |
+        Requires scope `read_products`. Sorted by `updated_at` ascending, then `id`. Includes
+        unpublished products (`is_available: false`). `?sku=` returns the product whose own SKU or
+        one of whose variants' SKUs equals it exactly (SKUs are unique per store, so at most one
+        product for a SKU sent through the API).
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+        - $ref: "#/components/parameters/updated_since"
+        - name: sku
+          in: query
+          required: false
+          description: Exact match on the product's SKU or any of its variants' SKUs.
+          schema: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        "200":
+          description: Product list (bare JSON array)
+          headers:
+            X-Total-Count: { $ref: "#/components/headers/X-Total-Count" }
+            X-RateLimit-Limit: { $ref: "#/components/headers/X-RateLimit-Limit" }
+            X-RateLimit-Remaining: { $ref: "#/components/headers/X-RateLimit-Remaining" }
+            X-RateLimit-Reset: { $ref: "#/components/headers/X-RateLimit-Reset" }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Products]
+      summary: Create a product
+      description: |
+        Requires scope `write_products`. Creates a physical product, with or without variants
+        (digital products are managed in the dashboard).
+        - Without `variants`, `price` and `stock_quantity` are required. With `variants`, the
+          product's `price` (the lowest variant price) and `stock_quantity` (the variants' total)
+          are computed; values sent for them are ignored. See `ProductVariantInput`.
+        - `sku` is optional: auto-generated when omitted, null or blank. A SKU you send — the
+          product's or a variant's — must not belong to another product or variant of the store
+          (`409 duplicate_sku`), nor be both the product's and one of its variants'.
+        - `category`, `subcategory` and `brand` reference ones the store has, by name, slug or id
+          (`422 invalid_category` / `invalid_subcategory` / `invalid_brand`); null or blank means
+          none. A `subcategory` alone brings its category along; a `subcategory` that is not
+          under the given `category` → `422 invalid_subcategory`. `GET /categories` and
+          `GET /brands` list them; `POST /categories` creates a category.
+        - `is_available` defaults to `true` (published).
+        - `images` and variant `image_url`s add photos by link (see `ProductImages`).
+        - The plan's product cap applies: `403 plan_limit_reached` once the store has as many
+          products as its plan allows.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductCreate" }
+            examples:
+              simple:
+                summary: A product without variants
+                value:
+                  name: "بندورة بلدية"
+                  description: "بندورة طازجة من المزرعة"
+                  price: 7500
+                  unit_label: "kg"
+                  stock_quantity: 40.5
+                  is_available: true
+                  category: "خضار"
+                  sku: "TOM-001"
+                  images:
+                    - "https://erp.example.com/photos/tomato-front.jpg"
+                    - "https://erp.example.com/photos/tomato-box.jpg"
+              with_variants:
+                summary: A supplier product with sizes and colours
+                value:
+                  name: "قميص قطن"
+                  subcategory: "قمصان"
+                  brand: "Acme"
+                  images: ["https://supplier.example.com/p/8841/main.jpg"]
+                  variants:
+                    - sku: "TS-S-RED"
+                      price: 5000
+                      compare_at_price: 6000
+                      stock_quantity: 3
+                      image_url: "https://supplier.example.com/p/8841/red.jpg"
+                      option_values: [{ name: "المقاس", value: "S" }, { name: "اللون", value: "أحمر" }]
+                    - sku: "TS-M-RED"
+                      price: 5500
+                      stock_quantity: 2
+                      image_url: "https://supplier.example.com/p/8841/red.jpg"
+                      option_values: [{ name: "المقاس", value: "M" }, { name: "اللون", value: "أحمر" }]
+      responses:
+        "201":
+          description: Created product
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: |
+            `plan_limit_reached` (the plan's product cap is reached), `plan_storage_limit_reached`
+            (storing the images would exceed the plan's storage allowance), `missing_scope`, or
+            any other code of the shared 403 response.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                plan_limit_reached:
+                  value: { error: { code: "plan_limit_reached", message: "Your plan allows up to 50 products. Upgrade your plan to add more." } }
+                plan_storage_limit_reached:
+                  value: { error: { code: "plan_storage_limit_reached", message: "Your plan includes 500 MB of file storage and this upload would exceed it. Upgrade your plan, or delete unused files, to upload more." } }
+                missing_scope:
+                  value: { error: { code: "missing_scope", message: "This API key does not have the \"write_products\" scope." } }
+        "409":
+          description: |
+            `duplicate_sku` (a SKU sent belongs to another product or variant), or an
+            `Idempotency-Key` conflict (see the shared 409 response).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                duplicate_sku:
+                  value: { error: { code: "duplicate_sku", message: "SKU \"TS-S-RED\" is already used by another product." } }
+                idempotency_key_reused:
+                  value: { error: { code: "idempotency_key_reused", message: "Idempotency key already used with a different payload." } }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422":
+          description: |
+            `validation_error` (payload — including the variant rules of `ProductVariantInput`),
+            `invalid_category`, `invalid_subcategory`, `invalid_brand`, `invalid_image` (a photo
+            link cannot be used; nothing was created) or `invalid_idempotency_key`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                validation_error:
+                  value: { error: { code: "validation_error", message: "stock_quantity: Invalid number: must be a multiple of 0.5" } }
+                variant_rules:
+                  value: { error: { code: "validation_error", message: "variants.1.option_values: Every variant must set the same options." } }
+                invalid_category:
+                  value: { error: { code: "invalid_category", message: "Unknown category \"خضار\". Create it first (the dashboard, or POST /categories)." } }
+                invalid_brand:
+                  value: { error: { code: "invalid_brand", message: "Unknown brand \"Acme\". Create it first (the dashboard)." } }
+                invalid_image:
+                  value: { error: { code: "invalid_image", message: "Not an image: https://erp.example.com/photos/tomato-box.jpg" } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /products/bulk:
+    post:
+      tags: [Products]
+      summary: Create up to 100 products (207 Multi-Status)
+      description: |
+        Requires scope `write_products`. Each item is the body of `POST /products`, plus an
+        optional `client_ref` — your own id for the item (1–100 characters, unique per store). One
+        request against the rate limit.
+
+        Items are validated and created one by one, in order: `207` with one result per submitted
+        item, in submission order; one bad item never fails the batch. A created product is
+        `status: 201`. An item whose `client_ref` already belongs to a product of the store creates
+        nothing and returns that product with `status: 200` (whatever the rest of the item says) —
+        so a batch that timed out can simply be sent again. A failed item carries `error` with the
+        code `POST /products` would answer with (e.g. `validation_error`, `invalid_category`,
+        `duplicate_sku`, `invalid_image`, `plan_limit_reached`).
+
+        The whole request is refused with `422 validation_error` (nothing created) when it has no
+        items or more than 100, when one `client_ref` appears twice, or when it carries more than
+        20 different photo links that DeX must download — upload photos with `POST /media` first;
+        those links do not count. The `Idempotency-Key` header works as on every POST.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    allOf:
+                      - $ref: "#/components/schemas/ProductCreate"
+                      - type: object
+                        properties:
+                          client_ref: { type: string, minLength: 1, maxLength: 100 }
+            example:
+              items:
+                - { client_ref: "siro-item-17", name: "سكر 1 كغ", price: 12000, stock_quantity: 40, category: "مواد غذائية", sku: "SUG-1KG" }
+                - { client_ref: "siro-item-18", name: "شاي", price: 9000 }
+      responses:
+        "207":
+          description: Per-item results (Multi-Status), one per submitted item, in order
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [client_ref, ok]
+                      properties:
+                        client_ref: { type: [string, "null"], description: "The item's `client_ref`, echoed (null without one)." }
+                        ok: { type: boolean }
+                        status: { type: integer, enum: [200, 201], description: "201 created; 200 an earlier product with this `client_ref`." }
+                        id: { $ref: "#/components/schemas/ObjectId" }
+                        product: { $ref: "#/components/schemas/Product" }
+                        error: { $ref: "#/components/schemas/ErrorBody" }
+              example:
+                items:
+                  - { client_ref: "siro-item-17", ok: true, status: 201, id: "6a5f000000000000000000a9", product: { id: "6a5f000000000000000000a9", name: "سكر 1 كغ", client_ref: "siro-item-17" } }
+                  - client_ref: "siro-item-18"
+                    ok: false
+                    error: { code: "validation_error", message: "stock_quantity: Required for a product without variants." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    patch:
+      tags: [Products]
+      summary: Bulk price/stock/availability update (207 Multi-Status)
+      description: |
+        Requires scope `write_products`. The price/stock sweep — for dropshipping, the call that
+        keeps the store in step with the supplier. Up to 500 items per call, one request against
+        the rate limit. Each item names its target in exactly one way:
+        - `sku` — whatever owns that SKU: a variant, or a product without variants.
+        - `id` — a product without variants; `id` + `variant_id` — one variant.
+
+        Each item carries at least one of `price`, `stock_quantity` and `is_available`; nothing
+        else is applied (photos are not accepted here). A variant item updates that variant and
+        recomputes the product's total stock and lowest price; `is_available` always applies to
+        the whole product. A `stock_quantity` sent for a digital product is ignored (an item
+        carrying nothing else is reported `ok`).
+
+        The whole payload is validated first: a malformed id, a wrong type, a negative value, a
+        `stock_quantity` that is not a multiple of 0.5, or an item with both or neither of `id` and
+        `sku` in ANY item fails the entire call with `422 validation_error`, and nothing is written.
+        After that, partial success by design: `207` with one result per submitted item, in
+        submission order — one failing or foreign item never fails the batch. A result echoes the
+        resolved `id` (null when a `sku` matched nothing), `variant_id` for a variant, and the `sku`
+        the item was sent with. Per-item error codes:
+        - `not_found` — unknown id, variant id or SKU, or one of another store.
+        - `ambiguous_sku` — the SKU belongs to more than one product or variant (possible only for
+          SKUs set before the API enforced uniqueness); address the item by `id`.
+        - `variant_product` — `price` or `stock_quantity` on a product with variants.
+        - `validation_error` — the item carries no updatable field, or the update was otherwise
+          refused. The message says which.
+
+        Changes made here do not emit `product.updated`.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 500
+                  items:
+                    type: object
+                    description: Exactly one of `id` and `sku`; `variant_id` only with `id`.
+                    properties:
+                      id: { $ref: "#/components/schemas/ObjectId" }
+                      variant_id: { $ref: "#/components/schemas/ObjectId" }
+                      sku: { type: string, minLength: 1, maxLength: 120 }
+                      price: { type: number, minimum: 0 }
+                      stock_quantity: { $ref: "#/components/schemas/StockQuantity" }
+                      is_available: { type: boolean }
+            example:
+              items:
+                - { sku: "TS-M-RED", stock_quantity: 0 }
+                - { sku: "TOM-001", price: 8000, stock_quantity: 25.5 }
+                - { id: "6a5f000000000000000000a1", variant_id: "6a5f000000000000000000c7", price: 5200 }
+                - { sku: "OLD-999", stock_quantity: 3 }
+                - { id: "6a5f000000000000000000a1", price: 9000 }
+      responses:
+        "207":
+          description: Per-item results (Multi-Status), one per submitted item, in order
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, ok]
+                      properties:
+                        id:
+                          type: [string, "null"]
+                          description: The product the item resolved to; null when its `sku` matched nothing or several.
+                        variant_id: { type: string, description: Present when the item targeted a variant. }
+                        sku: { type: string, description: "The `sku` the item was sent with, echoed." }
+                        ok: { type: boolean }
+                        error: { $ref: "#/components/schemas/ErrorBody" }
+              example:
+                items:
+                  - { id: "6a5f000000000000000000a1", variant_id: "6a5f000000000000000000c8", sku: "TS-M-RED", ok: true }
+                  - { id: "6a5f000000000000000000a2", sku: "TOM-001", ok: true }
+                  - { id: "6a5f000000000000000000a1", variant_id: "6a5f000000000000000000c7", ok: true }
+                  - id: null
+                    sku: "OLD-999"
+                    ok: false
+                    error: { code: "not_found", message: "No product or variant has SKU \"OLD-999\"." }
+                  - id: "6a5f000000000000000000a1"
+                    ok: false
+                    error: { code: "variant_product", message: "This product has variants: set price and stock per variant (variant_id, or the variant sku)." }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /products/{id}:
+    parameters:
+      - $ref: "#/components/parameters/resourceId"
+    get:
+      tags: [Products]
+      summary: Get one product
+      description: Requires scope `read_products`. Foreign/unknown id → `404`.
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    patch:
+      tags: [Products]
+      summary: Update a product
+      description: |
+        Requires scope `write_products`. Send at least one of the fields below; only the fields
+        sent change. Foreign/unknown id → `404`.
+        - `name` and `description` replace the product's text in every storefront language
+          (Arabic and English). Renaming does not change the product's storefront URL.
+        - `category`, `subcategory`, `brand`: as on create; null (or blank) removes one. A new
+          `category` sent without `subcategory` drops the old sub-category (it belonged to the old
+          category).
+        - `sku: null` (or blank) is ignored — a product always keeps a SKU. A new SKU follows the
+          uniqueness rule of create (`409 duplicate_sku`).
+        - `variants` replaces the whole variant list — send it complete. Each variant keeps an
+          existing variant's `id` (and its sales count): the one it names by `id`, else the one
+          with the same option values, else the one with the same `sku`. A variant left out is
+          removed; `[]` turns the product into one without variants (send `price` and
+          `stock_quantity` with it). With variants, the product's `price` and `stock_quantity`
+          are computed and any values sent for them are ignored. A digital product cannot have
+          variants.
+        - Without `variants`, a product that has variants refuses `price` and `stock_quantity`
+          with `422 variant_product` — change the variants (here, or through
+          `PATCH /products/bulk` with `variant_id` or the variant `sku`).
+        - A digital product ignores `stock_quantity` (it has no stock).
+        - `images` replaces the product's whole photo list; `[]` removes every photo (see
+          `ProductImages`).
+        - Changes made through this API do not emit `product.updated`.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProductPatch" }
+            examples:
+              price_and_stock:
+                value: { price: 8000, stock_quantity: 25.5 }
+              reorder_photos:
+                summary: Keep two stored photos (new main photo first) and add one new link
+                value:
+                  images:
+                    - "https://dex.sy/media/products/1758000000002-b71e.webp"
+                    - "https://dex.sy/media/products/1758000000001-a3f0.webp"
+                    - "https://erp.example.com/photos/tomato-crate.jpg"
+              add_a_size:
+                summary: Keep the two variants (ids) and add a size
+                value:
+                  variants:
+                    - id: "6a5f000000000000000000c7"
+                      sku: "TS-S-RED"
+                      price: 4800
+                      stock_quantity: 10
+                      option_values: [{ name: "المقاس", value: "S" }, { name: "اللون", value: "أحمر" }]
+                    - id: "6a5f000000000000000000c8"
+                      sku: "TS-M-RED"
+                      price: 5500
+                      stock_quantity: 2
+                      option_values: [{ name: "المقاس", value: "M" }, { name: "اللون", value: "أحمر" }]
+                    - sku: "TS-L-RED"
+                      price: 6000
+                      stock_quantity: 4
+                      option_values: [{ name: "المقاس", value: "L" }, { name: "اللون", value: "أحمر" }]
+      responses:
+        "200":
+          description: Updated product
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Product" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: |
+            `plan_storage_limit_reached` (storing the new images would exceed the plan's storage
+            allowance), `missing_scope`, or any other code of the shared 403 response.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                plan_storage_limit_reached:
+                  value: { error: { code: "plan_storage_limit_reached", message: "Your plan includes 500 MB of file storage and this upload would exceed it. Upgrade your plan, or delete unused files, to upload more." } }
+                missing_scope:
+                  value: { error: { code: "missing_scope", message: "This API key does not have the \"write_products\" scope." } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: |
+            `duplicate_sku` (a SKU sent belongs to another product or variant), or an
+            `Idempotency-Key` conflict (see the shared 409 response).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                duplicate_sku:
+                  value: { error: { code: "duplicate_sku", message: "SKU \"TS-L-RED\" is already used by another product." } }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422":
+          description: |
+            `validation_error` (payload or id, the variant rules, an unknown or repeated variant
+            `id`, variants on a digital product), `invalid_category`, `invalid_subcategory`,
+            `invalid_brand`, `variant_product` (`price` or `stock_quantity` on a product with
+            variants, without `variants`), `invalid_image` (a photo link cannot be used; nothing
+            changed) or `invalid_idempotency_key`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                validation_error:
+                  value: { error: { code: "validation_error", message: "At least one field is required." } }
+                unknown_variant:
+                  value: { error: { code: "validation_error", message: "variants: unknown variant id \"6a5f000000000000000000c9\" for this product." } }
+                variant_product:
+                  value: { error: { code: "variant_product", message: "This product has variants: set price and stock per variant (send `variants`, or PATCH /products/bulk with variant_id or the variant sku)." } }
+                invalid_subcategory:
+                  value: { error: { code: "invalid_subcategory", message: "Sub-category \"قمصان\" is not under category \"خضار\"." } }
+                invalid_image:
+                  value: { error: { code: "invalid_image", message: "Failed to fetch image: https://erp.example.com/photos/tomato-crate.jpg" } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /categories:
+    get:
+      tags: [Categories]
+      summary: List the store's categories with their sub-categories
+      description: |
+        Requires scope `read_products`. Every category the store has (inactive ones included, with
+        `is_active: false`), sorted by name, with its sub-categories. Not paginated. Products take a
+        category or sub-category by name, slug or id.
+      responses:
+        "200":
+          description: Categories (bare JSON array)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Category" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Categories]
+      summary: Create a top-level category, or return the one with that name
+      description: |
+        Requires scope `write_products`. Idempotent by name: when the store already has a category
+        with this name (any letter case), it is returned with `200` and nothing is created — so a
+        catalogue import can call this for every product. A new category returns `201` and counts
+        against the plan's category limit (`403 plan_limit_reached`). A different name that would
+        give the same web address (slug) as an existing category → `409 category_exists`.
+        Sub-categories: `POST /categories/{id}/subcategories`.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+            example: { name: "ملابس" }
+      responses:
+        "200":
+          description: The existing category with that name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "201":
+          description: Created category
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: "`plan_limit_reached` (the plan's category cap), `missing_scope`, or any other code of the shared 403 response."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: "`category_exists`, or an `Idempotency-Key` conflict (see the shared 409 response)."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: "category_exists", message: "A category with the same web address as \"ملابس!\" already exists." } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /categories/{id}/subcategories:
+    parameters:
+      - $ref: "#/components/parameters/resourceId"
+    post:
+      tags: [Categories]
+      summary: Create a sub-category under a category, or return the one with that name
+      description: |
+        Requires scope `write_products`. Idempotent by name within the category, like
+        `POST /categories`: an existing sub-category of this category with this name (any letter
+        case) is returned with `200`; a new one returns `201`. The same name under another
+        category is a separate sub-category (its `slug` gets a short suffix, since web addresses
+        are unique per store). As in the dashboard, sub-categories do not use up the plan's
+        category limit, which counts top-level categories (`GET /store` → `limits.categories`).
+        Unknown or another store's category → `404`.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+            example: { name: "قمصان" }
+      responses:
+        "200":
+          description: The existing sub-category with that name
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subcategory" }
+        "201":
+          description: Created sub-category
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Subcategory" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /brands:
+    get:
+      tags: [Categories]
+      summary: List the store's brands
+      description: |
+        Requires scope `read_products`. Sorted by name, not paginated. Products take a brand by
+        name, slug or id. Brands are created in the dashboard.
+      responses:
+        "200":
+          description: Brands (bare JSON array)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Brand" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /media:
+    post:
+      tags: [Media]
+      summary: Upload a product photo
+      description: |
+        Requires scope `write_products`. `multipart/form-data` with ONE file in the field `file`:
+        JPEG, PNG or WebP, at most 10 MB (`413 payload_too_large` above). DeX stores it like any
+        product photo (WebP, longest side at most 1200 px, transparent areas white) in the store's
+        media, counted toward the plan's storage (`403 plan_storage_limit_reached`).
+
+        Put the returned `url` in a product's `images` or a variant's `image_url`
+        (`POST /products`, `PATCH /products/{id}`, `POST /products/bulk`): it is used without
+        downloading and does not count toward the 20 photo links a request may carry. Only the
+        store that uploaded a photo can use it (another store gets `422 invalid_image`). Uploading
+        the same file again returns the same `url` and is not counted twice. An uploaded photo is
+        kept even before a product uses it, so a failed product request can be retried with the
+        same `url`.
+
+        Another file type or an unreadable image → `422 invalid_image`; no `file` field →
+        `422 validation_error`.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url: { type: string, description: Absolute public URL of the stored photo. }
+              example: { url: "https://dex.sy/media/products/m-6a5f1c2d3e4a5b6c7d8e9f01-3f2a9c0d1e4b5a6c7d8e9f00.webp" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "413":
+          description: The image is larger than 10 MB (`payload_too_large`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List orders
+      description: Requires scope `read_orders`. Sorted by `updated_at` ascending, then `id`.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Only orders currently in this public status.
+          schema: { $ref: "#/components/schemas/OrderStatus" }
+        - name: created_since
+          in: query
+          required: false
+          description: ISO 8601 timestamp; returns orders created at/after it (inclusive).
+          schema: { type: string, format: date-time }
+        - $ref: "#/components/parameters/updated_since"
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          description: Order list (bare JSON array)
+          headers:
+            X-Total-Count: { $ref: "#/components/headers/X-Total-Count" }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /orders/{id}:
+    parameters:
+      - $ref: "#/components/parameters/resourceId"
+    get:
+      tags: [Orders]
+      summary: Get complete order details
+      description: Requires scope `read_orders`. Foreign/unknown id → `404`.
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    patch:
+      tags: [Orders]
+      summary: Update the order status and/or its delivery details
+      description: |
+        Requires scope `write_orders`. Send a `status`, delivery details, or both. The status moves
+        only along the public state machine:
+
+        ```
+        new → confirmed → preparing → out_for_delivery → delivered
+        new | confirmed → cancelled
+        out_for_delivery → rejected
+        ```
+
+        `cancelled` is allowed only before the order reaches `preparing`; `rejected` (the customer
+        refused the parcel) only from `out_for_delivery`. Any other transition — including the
+        status the order already has — → `409 invalid_transition`. Cancelling or rejecting an order
+        that has an active courier shipment → `409 order_has_active_shipment` (cancel the shipment
+        in the dashboard first); the order is left unchanged. Cancellation and rejection restore
+        reserved stock (exactly once, even when retried concurrently). The optional `note` goes
+        with a status change and is stored on its status-history entry along with a timestamp.
+
+        Delivery details — `courier_name`, `courier_phone` (stored in international E.164 form when
+        it is a valid number), `tracking_url` (an http(s) link) — can be set once the order is out
+        for delivery: in the same request as `status: out_for_delivery`, or later while it is out for
+        delivery or delivered. Earlier → `409 order_not_out_for_delivery`. `null` or `""` clears
+        one. The customer sees the courier's name and the tracking link on their order page; the
+        phone stays the merchant's.
+
+        The change is delivered to webhooks as `order.updated` with `source: "api"`.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: At least one of `status`, `courier_name`, `courier_phone`, `tracking_url`; `note` only with `status`.
+              properties:
+                status: { $ref: "#/components/schemas/OrderStatus" }
+                note:
+                  type: string
+                  maxLength: 1000
+                  description: Optional, with a status change; trimmed. Not nullable — omit it instead of sending null.
+                courier_name: { type: [string, "null"], maxLength: 120 }
+                courier_phone: { type: [string, "null"], maxLength: 30 }
+                tracking_url:
+                  type: [string, "null"]
+                  maxLength: 2000
+                  description: An http(s) link, or "" / null to clear it.
+            examples:
+              confirm:
+                value: { status: "confirmed", note: "Order confirmed by the merchant" }
+              ship:
+                summary: The supplier shipped it
+                value:
+                  status: "out_for_delivery"
+                  courier_name: "Courier company"
+                  courier_phone: "0999 123 456"
+                  tracking_url: "https://courier.example.com/track/AB123"
+              new_tracking_link:
+                summary: Replace the tracking link while the parcel is out
+                value: { tracking_url: "https://courier.example.com/track/AB124" }
+      responses:
+        "200":
+          description: Updated order
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: |
+            `invalid_transition` (not allowed by the state machine), `order_has_active_shipment`
+            (cancel/reject while a courier shipment is active), `order_not_out_for_delivery`
+            (delivery details before dispatch), or an `Idempotency-Key` conflict
+            (`idempotency_key_reused`, `idempotency_processing`).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                invalid_transition:
+                  value: { error: { code: "invalid_transition", message: "Cannot transition order from \"delivered\" to \"confirmed\"." } }
+                order_has_active_shipment:
+                  value: { error: { code: "order_has_active_shipment", message: "Cancel the courier shipment first, then cancel the order." } }
+                order_not_out_for_delivery:
+                  value: { error: { code: "order_not_out_for_delivery", message: "Delivery details go on an order that is out for delivery: send them with status \"out_for_delivery\"." } }
+                idempotency_key_reused:
+                  value: { error: { code: "idempotency_key_reused", message: "Idempotency key already used with a different payload." } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /customers:
+    get:
+      tags: [Customers]
+      summary: List customers
+      description: |
+        Requires scope `read_customers`. Sorted by `updated_at` ascending, then `id`. Order
+        statistics (`orders_count`, `total_spent`) are computed from the authenticated store's
+        orders only.
+      parameters:
+        - $ref: "#/components/parameters/page"
+        - $ref: "#/components/parameters/per_page"
+        - $ref: "#/components/parameters/updated_since"
+      responses:
+        "200":
+          description: Customer list (bare JSON array)
+          headers:
+            X-Total-Count: { $ref: "#/components/headers/X-Total-Count" }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Customer" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /customers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/resourceId"
+    get:
+      tags: [Customers]
+      summary: Get one customer
+      description: Requires scope `read_customers`. Foreign/unknown id → `404`.
+      responses:
+        "200":
+          description: Customer
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Customer" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /webhooks:
+    get:
+      tags: [Webhooks]
+      summary: List webhook subscriptions
+      description: |
+        Requires scope `manage_webhooks`. Newest first, not paginated (a store has at most 10).
+        The signing secret is never returned.
+      responses:
+        "200":
+          description: Subscriptions (bare JSON array)
+          headers:
+            X-Total-Count: { $ref: "#/components/headers/X-Total-Count" }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/WebhookSubscription" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Webhooks]
+      summary: Create a webhook subscription
+      description: |
+        Requires scope `manage_webhooks`. The response includes `secret` — the HMAC signing
+        secret, shown ONLY in this response and stored encrypted at rest. URLs must be public
+        HTTPS endpoints: an invalid URL, a non-HTTPS URL, credentials in the URL, `localhost` /
+        `.local` / `.internal` hosts, or a private, loopback, link-local or multicast IP address →
+        `422 invalid_webhook_url`. At most 10 subscriptions per store (`422 webhook_limit`).
+        Duplicate events are collapsed. No events are queued for an inactive subscription;
+        pausing and resuming is done in the dashboard.
+      parameters:
+        - $ref: "#/components/parameters/idempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, events]
+              properties:
+                url: { type: string, format: uri, maxLength: 2000 }
+                events:
+                  type: array
+                  minItems: 1
+                  items: { $ref: "#/components/schemas/WebhookEvent" }
+                is_active: { type: boolean, default: true }
+            example:
+              url: "https://erp.example.com/webhooks/dex"
+              events: ["order.created", "order.updated", "product.updated"]
+              is_active: true
+      responses:
+        "201":
+          description: Created subscription, including the one-time `secret`
+          headers:
+            Idempotency-Replayed: { $ref: "#/components/headers/Idempotency-Replayed" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/WebhookSubscription"
+                  - type: object
+                    required: [secret]
+                    properties:
+                      secret:
+                        type: string
+                        description: HMAC signing secret (`dex_whsec_...`). Shown only once.
+              example:
+                id: "6a5f3333333333333333c001"
+                url: "https://erp.example.com/webhooks/dex"
+                events: ["order.created", "order.updated", "product.updated"]
+                is_active: true
+                health: "ok"
+                created_at: "2026-09-22T08:00:00.000Z"
+                secret: "dex_whsec_EXAMPLE_SECRET_000000000000000000000000000"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422":
+          description: |
+            `validation_error` (payload, e.g. an unknown event), `invalid_webhook_url`,
+            `webhook_limit` or `invalid_idempotency_key`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                invalid_webhook_url:
+                  value: { error: { code: "invalid_webhook_url", message: "Webhook URL must use https." } }
+                webhook_limit:
+                  value: { error: { code: "webhook_limit", message: "A store may have at most 10 webhook subscriptions." } }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /webhooks/{id}:
+    parameters:
+      - $ref: "#/components/parameters/resourceId"
+    delete:
+      tags: [Webhooks]
+      summary: Delete a webhook subscription
+      description: |
+        Requires scope `manage_webhooks`. Foreign/unknown id → `404` (so deleting twice → `404`).
+        Pending retries for the deleted subscription are terminated; its delivery history remains
+        in the dashboard log. `Idempotency-Key` is not used here.
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: { type: boolean, const: true }
+              example: { deleted: true }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /connect/token:
+    post:
+      tags: [Connect]
+      summary: Trade an authorization code for a store API key (partner apps)
+      security: []
+      description: |
+        No API key: this is how a partner app gets one (see "Partner apps" in the API
+        description). Send the `code` from the redirect, the PKCE `code_verifier` and the same
+        `redirect_uri` as in the authorize request, within 10 minutes. Answers
+        `Cache-Control: no-store`. Any mismatch → `400 invalid_grant`. Requests count toward the
+        per-IP limit for unauthenticated calls (60/minute).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, code_verifier, redirect_uri]
+              properties:
+                code: { type: string, maxLength: 200 }
+                code_verifier: { type: string, pattern: "^[A-Za-z0-9._~-]{43,128}$" }
+                redirect_uri: { type: string, maxLength: 500 }
+            example:
+              code: "q1w2e3r4t5y6u7i8o9p0a1s2d3f4g5h6j7k8l9z0x1c"
+              code_verifier: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+              redirect_uri: "http://127.0.0.1:53682/api/dex/callback"
+      responses:
+        "200":
+          description: The new key — shown only here, store it securely
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key, scopes, store]
+                properties:
+                  key: { type: string, description: "The store API key (`dex_sk_...`), named after the app on the merchant's API keys page." }
+                  scopes:
+                    type: array
+                    items: { type: string, enum: [read_products, write_products, read_orders, write_orders, read_customers, manage_webhooks] }
+                  store:
+                    type: object
+                    required: [id, slug, name]
+                    properties:
+                      id: { $ref: "#/components/schemas/ObjectId" }
+                      slug: { type: string }
+                      name: { type: string }
+              example:
+                key: "dex_sk_2f9c..."
+                scopes: [read_products, write_products, read_orders, write_orders]
+                store: { id: "6a5f1c2d3e4a5b6c7d8e9f01", slug: "my-store", name: "متجري" }
+        "400":
+          description: "`invalid_grant`, or the body is not valid JSON (`bad_request`)."
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example: { error: { code: "invalid_grant", message: "The authorization code is invalid, expired or already used, or the code_verifier or redirect_uri does not match." } }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+webhooks:
+  order.created:
+    post:
+      summary: A new order was created
+      description: |
+        Sent to every active subscription subscribed to `order.created` when an order is created
+        (storefront checkout or a manual order in the dashboard). The envelope has no `source`.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookDeliveryPayload" }
+      responses:
+        "200":
+          description: Return any 2xx within 10 seconds to acknowledge (redirects are not followed).
+  order.updated:
+    post:
+      summary: A meaningful order update happened
+      description: |
+        A change to the order's status, stage, payment status, lines, totals, delivery fee,
+        discount, note, customer details, refunds, return requests, delivery time or
+        delivery details (courier name/phone, tracking link) — from any origin. For a ShamCash
+        order, the change to `payment_status: paid` arrives here. The envelope includes a `source` marker:
+        `api` (a `PATCH /orders/{id}` through this API — your own changes are delivered too),
+        `dashboard` (the merchant dashboard) or `system` (anything else, e.g. an automatic payment
+        update).
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookDeliveryPayload" }
+      responses:
+        "200":
+          description: Return any 2xx within 10 seconds to acknowledge (redirects are not followed).
+  product.updated:
+    post:
+      summary: A product was edited in the DeX dashboard
+      description: |
+        Emitted for DASHBOARD-origin product edits (single edit, bulk status change, stock set or
+        adjusted, bulk stock adjustment, Excel import updates) so external systems can detect sync
+        conflicts caused by manual changes. The envelope carries `source: "dashboard"`; `data` is
+        the full Product, including `images`. Product updates made through this API deliberately
+        do NOT emit this event (prevents recursive loops). Product creation and deletion, and
+        stock movements caused by orders, are not reported either.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookDeliveryPayload" }
+      responses:
+        "200":
+          description: Return any 2xx within 10 seconds to acknowledge (redirects are not followed).
+  webhook.test:
+    post:
+      summary: Test delivery sent from the dashboard
+      description: |
+        Sent to one subscription when the merchant clicks "send test event" in the dashboard,
+        regardless of its events. `data` is `{ "test": true, "message": "..." }` and never
+        contains production data; the envelope has no `source`.
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookDeliveryPayload" }
+      responses:
+        "200":
+          description: Return any 2xx within 10 seconds to acknowledge (redirects are not followed).
+
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: "dex_sk_..."
+      description: |
+        Per-store API key. Scopes: `read_products` (products, categories, brands),
+        `write_products` (product writes, bulk create/update, categories, sub-categories, photo
+        uploads), `read_orders`,
+        `write_orders` (status and delivery details), `read_customers`, `manage_webhooks`. Missing
+        scope → `403 missing_scope`. `GET /store` needs no scope. A dropshipping integration
+        typically needs `read_products`, `write_products`, `read_orders`, `write_orders` and
+        `manage_webhooks`.
+
+  parameters:
+    resourceId:
+      name: id
+      in: path
+      required: true
+      description: Resource id (24 hex characters; anything else → `422 validation_error`).
+      schema: { $ref: "#/components/schemas/ObjectId" }
+    page:
+      name: page
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    per_page:
+      name: per_page
+      in: query
+      required: false
+      description: Page size. Values above 100 are rejected (`422`), not capped.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+    updated_since:
+      name: updated_since
+      in: query
+      required: false
+      description: ISO 8601 timestamp; returns records updated at/after it (inclusive).
+      schema: { type: string, format: date-time }
+    idempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        Client-generated unique key. Replay window at least 24h (records kept about 48h), scoped
+        to store + method + exact path. Longer than 200 characters → `422 invalid_idempotency_key`.
+        See "Idempotency" in the API description.
+      schema: { type: string, maxLength: 200 }
+
+  headers:
+    X-Total-Count:
+      description: Total number of records matching the filter (across all pages).
+      schema: { type: integer }
+    X-RateLimit-Limit:
+      description: Requests allowed per minute for this store.
+      schema: { type: integer }
+    X-RateLimit-Remaining:
+      description: Requests remaining in the current window.
+      schema: { type: integer }
+    X-RateLimit-Reset:
+      description: Unix epoch seconds when the current window resets.
+      schema: { type: integer }
+    Retry-After:
+      description: Seconds to wait before retrying (on 429).
+      schema: { type: integer }
+    Idempotency-Replayed:
+      description: Present (`true`) only when this response is the stored replay of an earlier request with the same `Idempotency-Key`.
+      schema: { type: string, enum: ["true"] }
+
+  responses:
+    BadRequest:
+      description: The body is not valid JSON (`bad_request`).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: "bad_request", message: "Unexpected end of JSON input" } }
+    PayloadTooLarge:
+      description: The body exceeds 2 MB (`payload_too_large`).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: "payload_too_large", message: "request entity too large" } }
+    Unauthorized:
+      description: Missing (`missing_api_key`) or unknown, malformed or revoked (`invalid_api_key`) API key
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            invalid_api_key:
+              value: { error: { code: "invalid_api_key", message: "Invalid API key." } }
+            missing_api_key:
+              value: { error: { code: "missing_api_key", message: "Missing API key. Send: Authorization: Bearer dex_sk_..." } }
+    Forbidden:
+      description: |
+        Missing scope (`missing_scope`), API switched off on the platform (`api_disabled`), API
+        limited to paid plans (`plan_not_allowed`), or the store is not active (`store_unavailable`).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            missing_scope:
+              value: { error: { code: "missing_scope", message: "This API key does not have the \"write_products\" scope." } }
+            api_disabled:
+              value: { error: { code: "api_disabled", message: "The Merchant API is not enabled on this platform." } }
+            plan_not_allowed:
+              value: { error: { code: "plan_not_allowed", message: "The Merchant API requires a paid plan." } }
+            store_unavailable:
+              value: { error: { code: "store_unavailable", message: "This store is not available." } }
+    NotFound:
+      description: Resource not found (including any resource belonging to another store), or an unknown path
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: "not_found", message: "Product not found." } }
+    Conflict:
+      description: |
+        `Idempotency-Key` conflict: the key was already used with a different payload
+        (`idempotency_key_reused`), or the first request with this key is still running
+        (`idempotency_processing`). `idempotency_incomplete` is a rare leftover-record case; retry
+        with a new key.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            idempotency_key_reused:
+              value: { error: { code: "idempotency_key_reused", message: "Idempotency key already used with a different payload." } }
+            idempotency_processing:
+              value: { error: { code: "idempotency_processing", message: "Request is already processing for this idempotency key." } }
+    ValidationError:
+      description: |
+        Invalid request payload, query or path id (`validation_error`; the message names the
+        field), or an `Idempotency-Key` over 200 characters (`invalid_idempotency_key`).
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            validation_error:
+              value: { error: { code: "validation_error", message: "per_page: Too big: expected number to be <=100" } }
+            invalid_idempotency_key:
+              value: { error: { code: "invalid_idempotency_key", message: "Idempotency-Key must be at most 200 characters." } }
+    RateLimited:
+      description: |
+        Rate limit exceeded (`rate_limited`). The per-store limit's 429 carries all four headers;
+        the per-IP limit's 429 (too many requests refused during authentication; checked before the
+        key, so it answers a valid key too) carries only `Retry-After`.
+      headers:
+        Retry-After: { $ref: "#/components/headers/Retry-After" }
+        X-RateLimit-Limit: { $ref: "#/components/headers/X-RateLimit-Limit" }
+        X-RateLimit-Remaining: { $ref: "#/components/headers/X-RateLimit-Remaining" }
+        X-RateLimit-Reset: { $ref: "#/components/headers/X-RateLimit-Reset" }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: "rate_limited", message: "Rate limit exceeded. Try again shortly." } }
+
+  schemas:
+    ObjectId:
+      type: string
+      pattern: "^[0-9a-fA-F]{24}$"
+      examples: ["6a5f1c2d3e4a5b6c7d8e9f01"]
+
+    ErrorBody:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Machine-readable lowercase snake_case error code (see "Errors" in the API description).
+        message:
+          type: string
+          description: Human-readable error message.
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/ErrorBody" }
+
+    Store:
+      type: object
+      required: [id, slug, name, plan, currency]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        slug: { type: string }
+        name: { type: string }
+        plan:
+          type: string
+          description: Plan code (`free`, `basic`, `pro`, …); `free` when the store has no plan.
+        currency:
+          type: string
+          description: Store currency (always `SYP` — New Syrian Pound).
+        limits:
+          type: object
+          description: >
+            What the store's plan allows and what it uses (added in 1.4.0). `max: null` = no cap.
+            Creating past `products.max` / `categories.max` → `403 plan_limit_reached`; storing
+            past `storage_bytes.max` → `403 plan_storage_limit_reached`. `categories` counts
+            top-level categories (sub-categories do not count).
+          required: [products, categories, storage_bytes]
+          properties:
+            products: { $ref: "#/components/schemas/LimitUsage" }
+            categories: { $ref: "#/components/schemas/LimitUsage" }
+            storage_bytes: { $ref: "#/components/schemas/LimitUsage" }
+
+    LimitUsage:
+      type: object
+      required: [used, max]
+      properties:
+        used: { type: number }
+        max: { type: [number, "null"] }
+
+    UnitLabel:
+      type: string
+      enum: [piece, kg, g, l, ml, m, box, bunch]
+      description: >
+        Fixed unit vocabulary the catalog supports (e.g. `kg` = the price is per kilogram and the
+        stock counts kilograms; a `kg` product sells a first half kilo, then whole kilos).
+        Free-text labels are not supported. `half_kg` was retired on 2026-09-19 (its products were
+        moved to `kg` at double the price) and is rejected on writes.
+
+    StockQuantity:
+      type: number
+      minimum: 0
+      multipleOf: 0.5
+      description: >
+        Units on hand, in half steps (a `kg` product can hold `9.5`). A value that is not a
+        multiple of 0.5 (e.g. `2.3`) → `422 validation_error`.
+
+    ProductImages:
+      type: array
+      maxItems: 10
+      items:
+        type: string
+        pattern: "^https?://"
+        maxLength: 2000
+      description: |
+        Product photos as links, in display order; the first becomes the main photo (`image_url`).
+        Added in 1.2.0. The same rules apply to a variant's `image_url`.
+        - DeX downloads every new link itself. It must be a direct, publicly reachable link to the
+          image file (redirects are not followed), answer with an image content type (SVG is not
+          accepted), be at most 10 MB and respond within 15 seconds.
+        - Each image is converted to WebP (longest side at most 1200 px; transparent areas become
+          white) and stored in the store's own media, so it keeps working after the source site
+          goes away. Stored images count toward the plan's storage allowance
+          (`403 plan_storage_limit_reached` when they would exceed it).
+        - At most 20 different links per request, product photos and variant photos together.
+          Duplicate links are stored once; sending the same link again later reuses the stored copy
+          (no second download).
+        - A link to one of this store's existing images (exactly as returned in a product's
+          `images` or a variant's `image_url`) is kept without downloading — so a client can read
+          `images`, reorder, add or remove entries and send the list back. A DeX media link that is
+          not one of this store's images is rejected.
+        - On `PATCH`, `images` replaces the product's whole image list and `[]` removes every
+          photo. Images the product no longer uses are deleted unless another product or a past
+          order still shows them.
+        - If any link cannot be used, the whole request fails with `422 invalid_image` (the
+          message names the failing link and the reason) and nothing changes.
+
+    OptionValue:
+      type: object
+      required: [name, value]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 60, examples: ["المقاس"] }
+        value: { type: string, minLength: 1, maxLength: 120, examples: ["M"] }
+
+    ProductOption:
+      type: object
+      required: [name, values]
+      description: One option the storefront lets the customer pick (e.g. size), with its values in first-appearance order.
+      properties:
+        name: { type: string }
+        values:
+          type: array
+          items: { type: string }
+
+    ProductVariant:
+      type: object
+      required: [id, sku, price, compare_at_price, stock_quantity, image_url, option_values]
+      description: >
+        One sellable combination of option values. Its `id` is stable across updates and is what
+        order lines carry as `variant_id`. Added in 1.3.0.
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        sku: { type: [string, "null"] }
+        price:
+          type: number
+          description: What checkout charges for this variant (the product's price when the variant has none of its own).
+        compare_at_price:
+          type: [number, "null"]
+          description: Pre-discount price; when above `price` the product page shows it struck through.
+        stock_quantity: { type: number }
+        image_url: { type: [string, "null"], description: Absolute URL of the variant's photo. }
+        option_values:
+          type: array
+          items: { $ref: "#/components/schemas/OptionValue" }
+
+    ProductVariantInput:
+      type: object
+      required: [price, stock_quantity, option_values]
+      description: |
+        A variant in `POST /products` / `PATCH /products/{id}`. The `variants` list must hold:
+        - at most 200 variants, every one setting the SAME options (by name, case-insensitive) with
+          one value each — at most 5 options, 50 values per option;
+        - no two variants with the same option values (case-insensitive), and no SKU twice.
+
+        A SKU must not belong to another product or variant of the store, nor equal the product's
+        own SKU (`409 duplicate_sku`). Breaking a list rule → `422 validation_error` naming the
+        variant (e.g. `variants.1.option_values`).
+      properties:
+        id:
+          allOf: [{ $ref: "#/components/schemas/ObjectId" }]
+          description: PATCH only — the existing variant this one is (else it is matched by option values, then by SKU).
+        sku: { type: [string, "null"], maxLength: 120 }
+        price: { type: number, minimum: 0 }
+        compare_at_price: { type: [number, "null"], minimum: 0 }
+        stock_quantity: { $ref: "#/components/schemas/StockQuantity" }
+        image_url:
+          type: [string, "null"]
+          pattern: "^https?://"
+          maxLength: 2000
+          description: A photo link, downloaded like `ProductImages`.
+        option_values:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: "#/components/schemas/OptionValue" }
+
+    Product:
+      type: object
+      required: [id, name, description, price, unit_label, stock_quantity, is_available, category, subcategory, brand, image_url, images, options, variants, sku, created_at, updated_at]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        name: { type: string }
+        description:
+          type: [string, "null"]
+          description: Product description (may contain HTML authored in the dashboard).
+        price:
+          type: number
+          description: Unit price in New SYP. For a product with variants, the lowest variant price.
+        unit_label:
+          oneOf:
+            - $ref: "#/components/schemas/UnitLabel"
+            - type: "null"
+        stock_quantity:
+          type: number
+          description: >
+            Stock on hand, in half steps (e.g. `9.5` kg). For a product with variants, the total
+            across its variants; a digital product reports a fixed placeholder (`1000000`).
+        is_available:
+          type: boolean
+          description: true = published on the storefront; false = draft/hidden.
+        category:
+          type: [string, "null"]
+          description: Category NAME within the store.
+        subcategory:
+          type: [string, "null"]
+          description: Sub-category NAME within the store. Added in 1.3.0.
+        brand:
+          type: [string, "null"]
+          description: Brand NAME within the store. Added in 1.3.0.
+        image_url:
+          type: [string, "null"]
+          description: Absolute URL of the main photo — the first entry of `images`, or null when there is none. Read-only.
+        images:
+          type: array
+          items: { type: string }
+          description: >
+            Absolute public URLs of the product's photos in display order (the first is the main
+            photo); empty when the product has no photo. Added in 1.2.0.
+        options:
+          type: array
+          items: { $ref: "#/components/schemas/ProductOption" }
+          description: The options the customer picks from; empty for a product without variants. Added in 1.3.0.
+        variants:
+          type: array
+          items: { $ref: "#/components/schemas/ProductVariant" }
+          description: Empty for a product without variants. Added in 1.3.0.
+        sku: { type: [string, "null"] }
+        client_ref:
+          type: [string, "null"]
+          description: The `client_ref` the product was created with by `POST /products/bulk`; null otherwise. Added in 1.4.0.
+        created_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: [string, "null"], format: date-time }
+      example:
+        id: "6a5f000000000000000000a1"
+        name: "قميص قطن"
+        description: null
+        price: 5000
+        unit_label: null
+        stock_quantity: 5
+        is_available: true
+        category: "ملابس"
+        subcategory: "قمصان"
+        brand: "Acme"
+        image_url: "https://dex.sy/media/products/1758000000001-a3f0.webp"
+        images:
+          - "https://dex.sy/media/products/1758000000001-a3f0.webp"
+        options:
+          - { name: "المقاس", values: ["S", "M"] }
+          - { name: "اللون", values: ["أحمر"] }
+        variants:
+          - id: "6a5f000000000000000000c7"
+            sku: "TS-S-RED"
+            price: 5000
+            compare_at_price: 6000
+            stock_quantity: 3
+            image_url: "https://dex.sy/media/products/1758000000003-c9d2.webp"
+            option_values: [{ name: "المقاس", value: "S" }, { name: "اللون", value: "أحمر" }]
+          - id: "6a5f000000000000000000c8"
+            sku: "TS-M-RED"
+            price: 5500
+            compare_at_price: null
+            stock_quantity: 2
+            image_url: "https://dex.sy/media/products/1758000000003-c9d2.webp"
+            option_values: [{ name: "المقاس", value: "M" }, { name: "اللون", value: "أحمر" }]
+        sku: "SHIRT-8841"
+        created_at: "2026-09-20T06:00:00.000Z"
+        updated_at: "2026-09-22T06:30:00.000Z"
+
+    ProductCreate:
+      type: object
+      required: [name]
+      description: "`price` and `stock_quantity` are required for a product without variants; with `variants` they are computed."
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100, description: "Trimmed before the length check." }
+        description: { type: [string, "null"], maxLength: 20000 }
+        price: { type: number, minimum: 0 }
+        unit_label:
+          oneOf:
+            - $ref: "#/components/schemas/UnitLabel"
+            - type: "null"
+        stock_quantity: { $ref: "#/components/schemas/StockQuantity" }
+        is_available: { type: boolean, default: true }
+        category:
+          type: [string, "null"]
+          maxLength: 200
+          description: Name, slug or id of a category the store has. Null or blank = none.
+        subcategory:
+          type: [string, "null"]
+          maxLength: 200
+          description: Name, slug or id of a sub-category the store has; it brings its category along.
+        brand:
+          type: [string, "null"]
+          maxLength: 200
+          description: Name, slug or id of a brand the store has.
+        sku:
+          type: [string, "null"]
+          maxLength: 100
+          description: Auto-generated when omitted, null or blank; unique per store when sent.
+        images: { $ref: "#/components/schemas/ProductImages" }
+        variants:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/ProductVariantInput" }
+
+    ProductPatch:
+      type: object
+      minProperties: 1
+      description: At least one of these fields (unknown fields are ignored and do not count).
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: [string, "null"], maxLength: 20000 }
+        price:
+          type: number
+          minimum: 0
+          description: Refused for a product with variants unless `variants` is sent (`422 variant_product`); ignored when it is.
+        unit_label:
+          oneOf:
+            - $ref: "#/components/schemas/UnitLabel"
+            - type: "null"
+        stock_quantity:
+          allOf: [{ $ref: "#/components/schemas/StockQuantity" }]
+          description: Same rule as `price`.
+        is_available: { type: boolean }
+        category:
+          type: [string, "null"]
+          maxLength: 200
+          description: Null or blank removes the category (and its sub-category).
+        subcategory:
+          type: [string, "null"]
+          maxLength: 200
+          description: Null or blank removes the sub-category.
+        brand:
+          type: [string, "null"]
+          maxLength: 200
+          description: Null or blank removes the brand.
+        sku:
+          type: [string, "null"]
+          maxLength: 100
+          description: Null or blank leaves the SKU unchanged.
+        images: { $ref: "#/components/schemas/ProductImages" }
+        variants:
+          type: array
+          maxItems: 200
+          items: { $ref: "#/components/schemas/ProductVariantInput" }
+          description: Replaces the whole variant list; `[]` removes every variant.
+
+    Category:
+      type: object
+      required: [id, name, slug, is_active, subcategories]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        name: { type: string }
+        slug: { type: string }
+        is_active: { type: boolean }
+        subcategories:
+          type: array
+          items:
+            type: object
+            required: [id, name, slug, is_active]
+            properties:
+              id: { $ref: "#/components/schemas/ObjectId" }
+              name: { type: string }
+              slug: { type: string }
+              is_active: { type: boolean }
+      example:
+        id: "6a5f4444444444444444d001"
+        name: "ملابس"
+        slug: "ملابس"
+        is_active: true
+        subcategories:
+          - { id: "6a5f4444444444444444d101", name: "قمصان", slug: "قمصان", is_active: true }
+
+    Subcategory:
+      type: object
+      required: [id, name, slug, is_active, category_id]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        name: { type: string }
+        slug: { type: string }
+        is_active: { type: boolean }
+        category_id: { $ref: "#/components/schemas/ObjectId" }
+      example: { id: "6a5f4444444444444444d101", name: "قمصان", slug: "قمصان", is_active: true, category_id: "6a5f4444444444444444d001" }
+
+    Brand:
+      type: object
+      required: [id, name, slug, is_active]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        name: { type: string }
+        slug: { type: string }
+        is_active: { type: boolean }
+      example: { id: "6a5f4444444444444444e001", name: "Acme", slug: "acme", is_active: true }
+
+    OrderStatus:
+      type: string
+      enum: [new, confirmed, preparing, out_for_delivery, delivered, cancelled, rejected]
+      description: |
+        Public order state machine for changes made through this API:
+        `new → confirmed → preparing → out_for_delivery → delivered`;
+        `new|confirmed → cancelled`; `out_for_delivery → rejected`.
+        Invalid transitions return `409 invalid_transition`. The dashboard is not bound by this
+        machine (e.g. a merchant can cancel a `preparing` order there), so accept any status when
+        reading orders or webhooks. Orders under return or returned are reported as `delivered`
+        (v1 has no returns vocabulary).
+
+    OrderCustomer:
+      type: object
+      required: [name, phone, address, city, area, floor, directions]
+      properties:
+        name: { type: string }
+        phone: { type: string, description: "E.164, e.g. +963991234567" }
+        address: { type: string }
+        city: { type: string }
+        area: { type: [string, "null"] }
+        floor:
+          type: [string, "null"]
+          description: Always null — DeX checkout does not collect a floor number.
+        directions: { type: [string, "null"] }
+
+    OrderLine:
+      type: object
+      required: [product_id, sku, name_snapshot, unit_label, variant_id, variant_label, quantity, unit_price, line_total, note, services]
+      properties:
+        product_id: { type: [string, "null"] }
+        sku:
+          type: [string, "null"]
+          description: >
+            The SKU sold, snapshotted at order time — the chosen variant's SKU when it has one, else
+            the product's. What a dropshipping integration orders from its supplier. Added in 1.3.0.
+        name_snapshot: { type: string, description: "Product name at order time." }
+        unit_label:
+          type: [string, "null"]
+          enum: [piece, kg, half_kg, g, l, ml, m, box, bunch, null]
+          description: >
+            The product's unit at order time (same vocabulary as `UnitLabel`); null when the
+            product had none. A `quantity` of `0.5` with `kg` is half a kilo. `half_kg` only
+            appears on lines ordered before 2026-09-19.
+        variant_id:
+          type: [string, "null"]
+          description: Id of the variant bought (e.g. a size or colour); null for a product without variants.
+        variant_label:
+          type: [string, "null"]
+          description: >
+            Human-readable variant as shown to the customer (e.g. "المقاس: كبير"); null for a
+            product without variants.
+        quantity:
+          type: number
+          description: Units bought, in `unit_label` units. Can be `0.5` (half a kilo) on a `kg` line; otherwise a whole number.
+        unit_price:
+          type: number
+          description: Price per unit actually charged (campaign discounts and extra services included).
+        line_total: { type: number }
+        note:
+          type: [string, "null"]
+          description: Optional customer note for this line (e.g. "choose ripe tomatoes").
+        services:
+          type: array
+          description: >
+            Merchant extra services chosen for this line (e.g. washing, cutting); empty when none.
+            Informational — each `price` is per unit and already included in `unit_price`, never
+            added to the totals.
+          items:
+            type: object
+            required: [name, price]
+            properties:
+              name: { type: string }
+              price: { type: number }
+        returned_quantity:
+          type: number
+          description: >
+            How much of this line came back in completed returns (`returns[].status: completed`);
+            `0` when none. Added in 1.4.0.
+
+    OrderReturn:
+      type: object
+      description: >
+        A return the customer asked for after delivery, as the merchant handled it. Added in
+        1.4.0. A change is delivered as `order.updated`.
+      required: [id, status, lines, created_at, updated_at]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        status:
+          type: string
+          enum: [requested, approved, label_created, completed, rejected, cancelled]
+          description: >
+            `requested` by the customer; `approved` by the merchant (`label_created` once a courier
+            pickup is booked); `completed` when the goods came back — only then do they count in
+            `returned_quantity`; `rejected` / `cancelled` returned nothing.
+        lines:
+          type: array
+          items:
+            type: object
+            required: [product_id, variant_id, sku, quantity]
+            properties:
+              product_id: { type: [string, "null"] }
+              variant_id: { type: [string, "null"] }
+              sku: { type: [string, "null"] }
+              quantity: { type: number }
+        created_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: [string, "null"], format: date-time }
+
+    StatusHistoryEntry:
+      type: object
+      required: [status, at, note]
+      properties:
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        at: { type: string, format: date-time }
+        note: { type: [string, "null"] }
+
+    Order:
+      type: object
+      required: [id, order_number, status, payment_method, payment_status, paid_at, courier_name, courier_phone, tracking_url, delivery_fee, discount_total, coupon_code, subtotal, total, customer_note, customer, lines, status_history, created_at, updated_at]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        order_number:
+          type: string
+          description: Contract extension — the human-facing order number.
+        status: { $ref: "#/components/schemas/OrderStatus" }
+        payment_method:
+          type: string
+          enum: [cod, sham_cash, paymera]
+        payment_status:
+          type: string
+          enum: [pending, awaiting_verification, paid, failed, refunded, partially_refunded, voided]
+          description: >
+            `awaiting_verification`: a ShamCash customer reported the transfer and automatic
+            matching has not confirmed it yet. A ShamCash order becomes `paid` when its transfer is
+            matched; a cash-on-delivery order when the merchant records the cash as collected. A
+            change is delivered as `order.updated`. Added in 1.3.0.
+        paid_at:
+          type: [string, "null"]
+          format: date-time
+          description: When the payment was recorded. Added in 1.3.0.
+        courier_name:
+          type: [string, "null"]
+          description: Who carries the parcel (a person or a courier company). Added in 1.3.0.
+        courier_phone:
+          type: [string, "null"]
+          description: The courier's phone, for the merchant; not shown to the customer. Added in 1.3.0.
+        tracking_url:
+          type: [string, "null"]
+          description: Where the customer can track the parcel; shown on their order page. Added in 1.3.0.
+        delivery_fee: { type: number }
+        discount_total:
+          type: number
+          description: Order-level (coupon) discount amount. Campaign discounts are already reflected in line `unit_price`. `0` when none. Added in 1.1.0.
+        coupon_code:
+          type: [string, "null"]
+          description: Coupon code the customer used, if any. Added in 1.1.0.
+        subtotal: { type: number }
+        total:
+          type: number
+          description: "total = subtotal − discount_total + delivery_fee"
+        customer_note: { type: [string, "null"] }
+        customer: { $ref: "#/components/schemas/OrderCustomer" }
+        lines:
+          type: array
+          items: { $ref: "#/components/schemas/OrderLine" }
+        returns:
+          type: array
+          description: >
+            Returns after delivery, oldest first; empty when none. The order's `status` stays
+            `delivered`. Added in 1.4.0.
+          items: { $ref: "#/components/schemas/OrderReturn" }
+        status_history:
+          type: array
+          description: >
+            Status changes, oldest first, with their notes — made through this API or the dashboard.
+            It always starts with `new` at `created_at`, always ends at the current `status`, and
+            consecutive entries never repeat a status. Returns are not listed (the order stays
+            `delivered`).
+          items: { $ref: "#/components/schemas/StatusHistoryEntry" }
+        created_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: [string, "null"], format: date-time }
+      example:
+        id: "6a5f2222222222222222b001"
+        order_number: "1024"
+        status: "confirmed"
+        payment_method: "cod"
+        payment_status: "pending"
+        paid_at: null
+        courier_name: null
+        courier_phone: null
+        tracking_url: null
+        delivery_fee: 2000
+        discount_total: 1000
+        coupon_code: "WELCOME10"
+        subtotal: 12500
+        total: 13500
+        customer_note: null
+        customer:
+          name: "أحمد خليل"
+          phone: "+963991234567"
+          address: "شارع الرئيسي 1"
+          city: "دمشق"
+          area: "المزة"
+          floor: null
+          directions: "قرب الفرن"
+        lines:
+          - product_id: "6a5f000000000000000000a1"
+            sku: "TOM-001"
+            name_snapshot: "بندورة بلدية"
+            unit_label: "kg"
+            variant_id: null
+            variant_label: null
+            quantity: 0.5
+            unit_price: 5000
+            line_total: 2500
+            note: "اختر بندورة ناضجة"
+            services: []
+          - product_id: "6a5f000000000000000000a2"
+            sku: "CHK-L"
+            name_snapshot: "دجاج كامل"
+            unit_label: "piece"
+            variant_id: "6a5f000000000000000000c7"
+            variant_label: "الحجم: كبير"
+            quantity: 1
+            unit_price: 10000
+            line_total: 10000
+            note: null
+            services:
+              - { name: "تقطيع", price: 1000 }
+        status_history:
+          - { status: "new", at: "2026-09-22T08:00:00.000Z", note: null }
+          - { status: "confirmed", at: "2026-09-22T08:20:00.000Z", note: "Order confirmed by the merchant" }
+        created_at: "2026-09-22T08:00:00.000Z"
+        updated_at: "2026-09-22T08:20:00.000Z"
+
+    CustomerAddress:
+      type: object
+      required: [address, city, area]
+      properties:
+        address: { type: string }
+        city: { type: string }
+        area:
+          type: [string, "null"]
+          description: >-
+            The customer's governorate, as its English name (e.g. "Damascus"). Customer records keep no
+            district, so unlike an order's customer.area (the district) this is the governorate.
+          example: "Damascus"
+
+    Customer:
+      type: object
+      required: [id, name, phone, addresses, orders_count, total_spent, created_at, updated_at]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        name: { type: string }
+        phone: { type: string }
+        addresses:
+          type: array
+          description: Latest-known address snapshot (0 or 1 entries today; may grow).
+          items: { $ref: "#/components/schemas/CustomerAddress" }
+        orders_count: { type: integer }
+        total_spent: { type: number }
+        created_at: { type: [string, "null"], format: date-time }
+        updated_at: { type: [string, "null"], format: date-time }
+
+    WebhookEvent:
+      type: string
+      enum: [order.created, order.updated, product.updated]
+
+    WebhookSubscription:
+      type: object
+      required: [id, url, events, is_active, health, created_at]
+      properties:
+        id: { $ref: "#/components/schemas/ObjectId" }
+        url: { type: string, format: uri }
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/WebhookEvent" }
+        is_active: { type: boolean }
+        health:
+          type: string
+          enum: [ok, degraded]
+          description: degraded after a delivery exhausts every retry; resets on the next success.
+        created_at: { type: [string, "null"], format: date-time }
+
+    WebhookDeliveryPayload:
+      type: object
+      required: [event, delivery_id, occurred_at, store, data]
+      description: |
+        Delivered as a POST with `Content-Type: application/json; charset=utf-8`,
+        `User-Agent: dex-webhooks/1.0`, `X-Dex-Event` (the event name), `X-Dex-Delivery-Id` (the
+        `delivery_id`) and `X-Dex-Signature: sha256=<lowercase hex>` where the signature is
+        HMAC_SHA256(webhook_secret, raw_request_body) over the EXACT raw bytes of the body.
+        `delivery_id` is stable across all retry attempts (and across manual resends) — use it to
+        de-duplicate. Test deliveries use event `webhook.test` with `data.test: true` and never
+        contain production data.
+      properties:
+        event:
+          type: string
+          enum: [order.created, order.updated, product.updated, webhook.test]
+          description: One of the subscribable events, or `webhook.test` for test deliveries.
+        delivery_id: { type: string, format: uuid }
+        occurred_at:
+          type: string
+          format: date-time
+          description: When the event was queued (unchanged across retries).
+        store:
+          type: object
+          required: [id, slug]
+          properties:
+            id: { $ref: "#/components/schemas/ObjectId" }
+            slug: { type: string }
+        source:
+          type: string
+          enum: [api, dashboard, system]
+          description: >
+            Origin marker on `order.updated` (`api` | `dashboard` | `system`) and
+            `product.updated` (always `dashboard`). Absent on `order.created` and `webhook.test`.
+        data:
+          description: >
+            The complete resource representation exactly as this API returns it: an Order for
+            `order.*`, a Product (including `images`) for `product.updated`.
+          oneOf:
+            - $ref: "#/components/schemas/Order"
+            - $ref: "#/components/schemas/Product"
+            - type: object
+              description: Test payload (`webhook.test`)
+              required: [test, message]
+              properties:
+                test: { const: true }
+                message: { type: string }
+      example:
+        event: "product.updated"
+        delivery_id: "0c6f38b2-1c15-4a7c-8d5e-2b1a9f3c4d5e"
+        occurred_at: "2026-09-22T10:30:00.000Z"
+        store: { id: "6a5f1c2d3e4a5b6c7d8e9f01", slug: "my-store" }
+        source: "dashboard"
+        data:
+          id: "6a5f000000000000000000a1"
+          name: "بندورة بلدية"
+          description: "بندورة طازجة من المزرعة"
+          price: 8000
+          unit_label: "kg"
+          stock_quantity: 12.5
+          is_available: true
+          category: "خضار"
+          subcategory: null
+          brand: null
+          image_url: "https://dex.sy/media/products/1758000000001-a3f0.webp"
+          images:
+            - "https://dex.sy/media/products/1758000000001-a3f0.webp"
+          options: []
+          variants: []
+          sku: "TOM-001"
+          created_at: "2026-09-20T06:00:00.000Z"
+          updated_at: "2026-09-22T10:30:00.000Z"

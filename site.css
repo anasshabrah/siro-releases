@@ -1,0 +1,41 @@
+/* Only what /guide/help.css lacks. The home page loads this too, beside its own inline style and without help.css. */
+.top, .top .wrap { flex-wrap: wrap; gap: 8px 18px; }
+.top .site { display: flex; flex-wrap: wrap; gap: 0 18px; margin-inline-end: auto; font-size: 15px; }
+.site a { color: var(--ink); text-decoration: none; white-space: nowrap; padding-block: 6px; }
+.site a:hover, .site a[aria-current] { color: var(--olive); text-decoration: underline; }
+.top .lang { margin: 0; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 600; }
+.top .dl { margin: 0; padding: 8px 18px; border-radius: 10px; background: var(--olive); color: var(--paper); font-size: 15px; font-weight: 600; text-decoration: none; }
+
+.layout.one { grid-template-columns: minmax(0, 1fr); }
+/* the list of pages comes after the page in the HTML, so that focus follows a phone's screen; a wide screen shows it at the side */
+@media not all and (max-width: 860px) {
+  .layout:not(.one) > main { grid-area: 1 / 2; }
+  .layout > .toc { grid-area: 1 / 1; }
+}
+main > .scroll { max-width: none; }
+.scroll { overflow-x: auto; }
+.scroll table { border-collapse: collapse; width: 100%; font-size: 16px; }
+.scroll th, .scroll td { text-align: start; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+/* a long address breaks instead of widening a phone's page */
+code { overflow-wrap: anywhere; }
+
+/* the home page's parts */
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.tiles > li { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.tiles b { display: block; font-size: 19px; }
+.tiles span { color: var(--muted); font-size: 16px; }
+.tiles h3 { margin: 0 0 6px; font-size: 19px; }
+.tiles ul { list-style: none; margin: 0; padding: 0; }
+.tiles ul a { display: inline-block; padding-block: 4px; }
+.shots .tiles { margin-top: 64px; }
+.proofs { margin-inline: auto; padding-block: 0 40px; }
+.band h2 { font-size: 26px; }
+.band p { margin-bottom: 12px; }
+.band a { margin-inline-end: 18px; font-weight: 600; }
+
+@media (max-width: 860px) {
+  .top .brand { margin-inline-end: auto; }
+  .top .site { order: 3; flex-basis: 100%; }
+  /* these pages have no script to slide the row to the current page: it wraps */
+  .toc ul { flex-wrap: wrap; }
+}

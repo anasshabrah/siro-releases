@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيرو للمطوّرين: واجهة برمجية محلية وإشعارات برمجية</title>
+<meta name="description" content="اربط برنامجك بسيرو على كمبيوتر الشركة: مفاتيح، وطلبات تعيدها بأمان، وإشعارات برمجية موقّعة. وواجهة ديكس للتجار.">
+<link rel="canonical" href="https://sirobusiness.com/developers/">
+<link rel="alternate" hreflang="ar" href="https://sirobusiness.com/developers/">
+<link rel="alternate" hreflang="en" href="https://sirobusiness.com/en/developers/">
+<link rel="alternate" hreflang="x-default" href="https://sirobusiness.com/developers/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/img/icon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#0b3d2e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="سيرو">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://sirobusiness.com/developers/">
+<meta property="og:title" content="سيرو للمطوّرين: واجهة برمجية محلية وإشعارات برمجية">
+<meta property="og:description" content="اربط برنامجك بسيرو على كمبيوتر الشركة: مفاتيح، وطلبات تعيدها بأمان، وإشعارات برمجية موقّعة. وواجهة ديكس للتجار.">
+<meta property="og:image" content="https://sirobusiness.com/og.png?v=8">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="سيرو للمطوّرين: واجهة برمجية محلية وإشعارات برمجية">
+<meta name="twitter:description" content="اربط برنامجك بسيرو على كمبيوتر الشركة: مفاتيح، وطلبات تعيدها بأمان، وإشعارات برمجية موقّعة. وواجهة ديكس للتجار.">
+<meta name="twitter:image" content="https://sirobusiness.com/og.png?v=8">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"سيرو للمطوّرين","url":"https://sirobusiness.com/developers/","inLanguage":"ar","isPartOf":{"@id":"https://sirobusiness.com/#site"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"سيرو","item":"https://sirobusiness.com/"},{"@type":"ListItem","position":2,"name":"سيرو للمطوّرين","item":"https://sirobusiness.com/developers/"}]}]}</script>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/guide/help.css?v=1f5222fc">
+<link rel="stylesheet" href="/site.css?v=50069604">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/apple-touch-icon.png" alt="">سيرو</a>
+<nav class="site" aria-label="صفحات الموقع"><a href="/#inside">ما فيه</a><a href="/#solutions">الحلول</a><a href="/dex/">متجرك على ديكس</a><a href="/pricing/">الأسعار</a><a href="/guide/">المساعدة</a><a href="https://accountants.sirobusiness.com/">محاسبو سيرو</a></nav><a class="lang" href="/en/developers/" lang="en" dir="ltr">English</a><a class="dl" href="/get/">تنزيل</a>
+</div></header>
+<div class="wrap layout one">
+<main>
+<h1>سيرو للمطوّرين</h1>
+<p class="lead">لسيرو واجهة برمجية تعمل على كمبيوتر الشركة نفسه، لا على الإنترنت.</p>
+
+<h2>البداية</h2>
+<ol class="steps"><li>من «الإعدادات» ثم «التكامل» أنشئ مفتاحاً للقراءة فقط، أو للقراءة والكتابة. يظهر مرة واحدة، ويمكنك إلغاؤه. أرسله مع كل طلب: <code dir="ltr">Authorization: Bearer &lt;key&gt;</code></li><li>العنوان على الجهاز نفسه: <code dir="ltr">http://127.0.0.1:3123/api/v1</code></li><li>وصف الواجهة بصيغة OpenAPI 3.0.3 على الجهاز: <code dir="ltr">/api/v1/openapi.json</code>. أغلب نصوصه بالعربية.</li></ol>
+
+<h2>ما تصل إليه</h2>
+<ul class="plain"><li>قراءة وإضافة: <code dir="ltr">/contacts</code> <code dir="ltr">/items</code> <code dir="ltr">/documents</code> <code dir="ltr">/external-ids</code></li><li>إضافة: <code dir="ltr">/entries</code></li><li>قراءة: <code dir="ltr">/me</code> <code dir="ltr">/documents/{id}</code> <code dir="ltr">/entries/{id}</code> <code dir="ltr">/stock</code> <code dir="ltr">/changes</code></li><li>تُرحّل الفاتورة المضافة فوراً، إلا إذا أوقفتها قاعدة موافقة.</li><li>السجلات لا تُعدَّل ولا تُحذف من هنا. وإرسال رقم خارجي مرة ثانية يحدّث ربطه.</li></ul>
+
+<h2>إعادة المحاولة بأمان</h2>
+<p>أرسل <code dir="ltr">Idempotency-Key</code> مع كل طلب كتابة.</p><ul class="plain"><li>الطلب الناجح لا يتكرر إذا أعدته بالمفتاح نفسه خلال 30 يوماً: يعود إليك الجواب الأول.</li><li>الرمز <code dir="ltr">409</code>: الطلب الأول ما زال يعمل.</li><li>الرمز <code dir="ltr">422</code>: المفتاح نفسه استُعمل مع محتوى مختلف.</li><li>الطلب الذي فشل يحرّر مفتاحه، فتستطيع إعادته.</li></ul>
+
+<h2>إشعارات برمجية (Webhooks)</h2>
+<ul class="plain"><li>يرسل سيرو التغييرات بطلب POST إلى عنوانك، حتى 100 تغيير في الطلب: <code dir="ltr">{"events":[{"seq","table","id","op","at","device","data"}]}</code></li><li><code dir="ltr">x-siro-signature</code>: توقيع HMAC-SHA256 لنص الطلب كما وصل، بالنظام الست عشري، بالسر الذي يظهر مرة واحدة عند إضافة العنوان. و<code dir="ltr">x-siro-webhook</code>: رقم الاشتراك.</li><li>قد يصل التغيير أكثر من مرة. احفظ آخر <code dir="ltr">seq</code> عالجته لكل اشتراك، وتجاهل ما ليس أكبر منه.</li><li>عند الفشل يعيد سيرو المحاولة، بفاصل يصل إلى ساعة.</li></ul>
+
+<h2>ما لا يشمله</h2>
+<ul class="plain"><li>الكمبيوتر يجب أن يكون مفتوحاً وسيرو يعمل عليه.</li><li>الوصول من جهاز آخر يحتاج السماح بالشبكة من إعدادات المزامنة. والاتصال http غير مشفّر، فاستعمله داخل شبكتك فقط.</li><li>لا حد لعدد الطلبات، فلا تعرض الواجهة على الإنترنت.</li><li>بعد استعادة نسخة احتياطية تتوقف المفاتيح والإشعارات البرمجية حتى تنشئها من جديد.</li></ul>
+
+<h2 id="dex">واجهة ديكس للتجار (الإصدار 1.4.0)</h2>
+<p>لمتاجر ديكس القائمة: المنتجات والتصنيفات والصور والطلبات والعملاء. وقد يقصرها ديكس على الخطط المدفوعة. العنوان <code dir="ltr">https://dex.sy/api/v1</code>، والمفتاح من لوحة ديكس، وتوقيع الإشعارات في <code dir="ltr">X-Dex-Signature</code>.</p><p><a href="/developers/dex-openapi.yaml">الوصف الكامل بصيغة OpenAPI</a>. يذكر الوصف دليلاً مفصّلاً على <code dir="ltr">dex.sy/developers</code>: ذلك الدليل ليس في هذه الصفحة.</p>
+
+<h2>اقرأ أيضاً</h2>
+<ul class="plain"><li><a href="/guide/settings-integrations.html">الربط مع برنامج آخر: مفاتيح API وWebhooks</a></li></ul>
+
+<p class="note">سيرو مجاني، بلا تفعيل ولا مدة تنتهي، وعلى أي عدد من الأجهزة. <a href="/get/"><b>تنزيل سيرو</b></a></p>
+</main>
+</div>
+<footer><div class="wrap"><span>© 2026 Habrah LLC · سيرو من <bdi>SiroDex</bdi> · مجاني للاستخدام والمشاركة كما هو · <a href="/guide/">المساعدة</a> · <a href="/guide/new.html">ما الجديد</a> · <a href="/get/">تنزيل</a> · <a href="/pricing/">الأسعار</a> · <a href="/developers/">للمطوّرين</a> · <a href="/about.html">مين ورا سيرو؟</a> · <a href="/data.html">بياناتك عندك</a> · <a href="/terms.html">شروط الاستخدام</a> · <a href="/privacy.html">الخصوصية</a> · <a href="/license.html">الرخصة</a> · <a href="https://accountants.sirobusiness.com/">محاسبو سيرو</a> · <a href="/#contact">تواصل</a> · <a href="/en/developers/" lang="en" dir="ltr">English</a></span></div></footer>
+</body>
+</html>
