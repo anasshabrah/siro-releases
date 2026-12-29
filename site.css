@@ -30,19 +30,24 @@ code { overflow-wrap: anywhere; }
 .shots .tiles { margin-top: 64px; }
 .proofs { margin-inline: auto; padding-block: 0 40px; grid-template-columns: repeat(3, 1fr); }
 /* six tiles: three and three, never four and two */
-.shots .tiles, #solutions .tiles { grid-template-columns: repeat(3, 1fr); }
+.shots .tiles { grid-template-columns: repeat(3, 1fr); }
+/* a card for each of the 24 trades: 6, 4 or 2 in a row, so no row is ever short */
+#solutions .tiles { grid-template-columns: repeat(6, 1fr); gap: 12px; }
+#solutions .tiles > li { padding: 16px 10px; text-align: center; }
+#solutions .tiles b { font-size: 16px; line-height: 1.4; text-wrap: balance; }
+#solutions .tiles svg { margin-inline: auto; margin-bottom: 10px; }
 /* the six Google Play reviews too */
 @media (min-width: 901px) { .says .play + ul { grid-template-columns: repeat(3, 1fr); } }
 /* the whole tile opens its page, not only its heading */
-.shots .tiles > li { position: relative; transition: border-color .15s; }
-.shots .tiles > li:hover, .shots .tiles > li:focus-within { border-color: var(--olive); }
-.shots .tiles b a { text-decoration: none; }
-.shots .tiles b a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+:is(.shots, #solutions) .tiles > li { position: relative; transition: border-color .15s; }
+:is(.shots, #solutions) .tiles > li:is(:hover, :focus-within) { border-color: var(--olive); }
+:is(.shots, #solutions) .tiles b a { text-decoration: none; }
+:is(.shots, #solutions) .tiles b a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
 /* the links under the download button and in the footer: a finger's height each */
 #how, #how ~ a { display: inline-block; padding-block: 6px; }
 footer span a:not(.yt) { display: inline-block; padding-block: 6px; }
 footer .wrap > span:first-of-type { text-wrap: balance; }
-.proofs svg { display: block; box-sizing: border-box; width: 44px; height: 44px; margin-bottom: 12px; padding: 9px; border-radius: 12px; background: color-mix(in srgb, var(--olive) 12%, transparent); color: var(--olive); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.proofs svg, #solutions .tiles svg { display: block; box-sizing: border-box; width: 44px; height: 44px; margin-bottom: 12px; padding: 9px; border-radius: 12px; background: color-mix(in srgb, var(--olive) 12%, transparent); color: var(--olive); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .band h2 { font-size: 26px; }
 .band p { margin-bottom: 12px; }
 .band a { margin-inline-end: 18px; font-weight: 600; }
@@ -51,10 +56,12 @@ footer .wrap > span:first-of-type { text-wrap: balance; }
 .layout.one > main { width: 100%; max-width: 900px; margin-inline: auto; }
 @media not all and (max-width: 860px) { .layout:not(.one) { grid-template-columns: 230px minmax(0, 900px); justify-content: center; } }
 
-@media (max-width: 900px) { .shots .tiles, #solutions .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1000px) { #solutions .tiles { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 900px) { .shots .tiles { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .proofs { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
-  .shots .tiles, #solutions .tiles { grid-template-columns: 1fr; }
+  .shots .tiles { grid-template-columns: 1fr; }
+  #solutions .tiles { grid-template-columns: repeat(2, 1fr); }
   /* a table's row becomes a block: three squeezed columns were unreadable on a phone */
   .scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .scroll tr { display: block; padding-block: 12px; border-bottom: 1px solid var(--line); }
