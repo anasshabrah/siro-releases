@@ -28,14 +28,55 @@ code { overflow-wrap: anywhere; }
 .tiles ul { list-style: none; margin: 0; padding: 0; }
 .tiles ul a { display: inline-block; padding-block: 4px; }
 .shots .tiles { margin-top: 64px; }
-.proofs { margin-inline: auto; padding-block: 0 40px; }
+.proofs { margin-inline: auto; padding-block: 0 40px; grid-template-columns: repeat(3, 1fr); }
+/* six tiles: three and three, never four and two */
+.shots .tiles, #solutions .tiles { grid-template-columns: repeat(3, 1fr); }
+/* the six Google Play reviews too */
+@media (min-width: 901px) { .says .play + ul { grid-template-columns: repeat(3, 1fr); } }
+/* the whole tile opens its page, not only its heading */
+.shots .tiles > li { position: relative; transition: border-color .15s; }
+.shots .tiles > li:hover, .shots .tiles > li:focus-within { border-color: var(--olive); }
+.shots .tiles b a { text-decoration: none; }
+.shots .tiles b a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+/* the links under the download button and in the footer: a finger's height each */
+#how, #how ~ a { display: inline-block; padding-block: 6px; }
+footer span a:not(.yt) { display: inline-block; padding-block: 6px; }
+footer .wrap > span:first-of-type { text-wrap: balance; }
+.proofs svg { display: block; box-sizing: border-box; width: 44px; height: 44px; margin-bottom: 12px; padding: 9px; border-radius: 12px; background: color-mix(in srgb, var(--olive) 12%, transparent); color: var(--olive); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .band h2 { font-size: 26px; }
 .band p { margin-bottom: 12px; }
 .band a { margin-inline-end: 18px; font-weight: 600; }
 
+/* a page with no list at its side: the card is as wide as its text and sits in the middle, not half empty */
+.layout.one > main { width: 100%; max-width: 900px; margin-inline: auto; }
+@media not all and (max-width: 860px) { .layout:not(.one) { grid-template-columns: 230px minmax(0, 900px); justify-content: center; } }
+
+@media (max-width: 900px) { .shots .tiles, #solutions .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .proofs { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .shots .tiles, #solutions .tiles { grid-template-columns: 1fr; }
+  /* a table's row becomes a block: three squeezed columns were unreadable on a phone */
+  .scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .scroll tr { display: block; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .scroll tbody th, .scroll td { display: block; padding: 2px 0; border: 0; }
+}
 @media (max-width: 860px) {
   .top .brand { margin-inline-end: auto; }
   .top .site { order: 3; flex-basis: 100%; }
   /* these pages have no script to slide the row to the current page: it wraps */
   .toc ul { flex-wrap: wrap; }
+}
+
+/* The home page in the dark, as the other pages are (help.css has the same palette). Its own style names every colour once in
+   :root; what it wrote as a fixed colour is corrected here. The receipt stays white paper, the contact band stays deep green. */
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --ink: #ece5d2; --muted: #a7ab9f; --ground: #0b1411; --paper: #14201b; --olive: #d6b46e; --olive-deep: #b8954f; --olive-soft: #2a2a1c; --line: #26342c; }
+  .btn, .handheld .cta .btn.ghost, .nowin .cta .btn.ghost, .oldwin .cta .btn.ghost, .stores .soon b { color: #102015; }
+  .btn.ghost { color: var(--olive); }
+  /* the Android robot is green on a button that is now gold */
+  .handheld .cta .btn.ghost path, .nowin .cta .btn.ghost path, .oldwin .cta .btn.ghost path { fill: currentColor; }
+  .btn.ghost:hover { background: var(--ground); }
+  .receipt { --ink: #1b2520; --muted: #5d655e; --paper: #fff; --line: #e6e0d2; color: var(--ink); }
+  .contact { background: #0b3d2e; }
+  .contact a:not(.mail) { color: #0b3d2e; }
 }
