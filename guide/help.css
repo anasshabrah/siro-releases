@@ -68,11 +68,11 @@ kbd { font: 600 13px/1 "IBM Plex Sans Arabic", sans-serif; border: 1px solid var
 figure { margin: 22px 0 26px; }
 figure img { border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(22, 32, 27, .08); }
 figcaption { font-size: 15px; color: var(--muted); margin-top: 8px; }
-figure.video > a { position: relative; display: block; }
+figure.video a { position: relative; display: block; }
 figure.video img { aspect-ratio: 16 / 9; width: 100%; height: auto; object-fit: cover; }
-figure.video > a::after { content: ""; position: absolute; top: 50%; left: 50%; width: 72px; height: 50px; transform: translate(-50%, -50%); border-radius: 14px; transition: background-color .15s;
+figure.video a::after { content: ""; position: absolute; top: 50%; left: 50%; width: 72px; height: 50px; transform: translate(-50%, -50%); border-radius: 14px; transition: background-color .15s;
   background: rgba(22, 32, 27, .78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center / 28px no-repeat; }
-figure.video > a:hover::after, figure.video > a:focus-visible::after { background-color: var(--olive); }
+figure.video a:hover::after, figure.video a:focus-visible::after { background-color: var(--olive); }
 /* a screen picture: the crop at its own size (taken at 2x), a click opens the whole screen */
 figure.shot img { max-width: 100%; height: auto; cursor: zoom-in; }
 /* the whole screen opens over the page (help.mjs ZOOM); a click or Esc closes it */
@@ -96,10 +96,7 @@ dialog.zoom img { display: block; max-width: 96vw; max-height: 96vh; width: auto
 .pager .next { text-align: end; }
 
 footer { padding: 0 0 40px; font-size: 14px; color: var(--muted); }
-/* a finger needs more than a line of 14px text: each link is its own target, and no line ends on one orphan link */
-footer .wrap { text-wrap: balance; }
-footer a:not(.yt) { display: inline-block; padding-block: 6px; }
-footer .yt { display: inline-flex; padding: 6px; vertical-align: middle; color: var(--muted); }
+footer .yt { display: inline-flex; vertical-align: middle; color: var(--muted); }
 footer .yt:hover { color: var(--olive); }
 
 /* search: a box in the header of every page, a big one on the front page, results drop under it */
@@ -121,15 +118,8 @@ footer .yt:hover { color: var(--olive); }
 .arts span { display: block; color: var(--muted); font-size: 15px; line-height: 1.6; }
 /* an article's way back to its section, above its heading */
 .up { font-size: 15px; margin-bottom: 6px; }
-.up a { display: inline-block; padding-block: 6px; color: var(--muted); text-decoration: none; }
+.up a { color: var(--muted); text-decoration: none; }
 .up a:hover { color: var(--ink); }
-/* a long page's older parts, folded by month (help.mjs KEEP_OPEN) */
-details.older { max-width: none; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; }
-details.older > summary { padding: 14px 18px; font-weight: 600; cursor: pointer; border-radius: 12px; }
-details.older > summary:hover { background: var(--ground); }
-details.older[open] > summary { border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
-details.older > section { padding-inline: 18px; max-width: calc(72ch + 36px); }
-details.older > section:last-child { padding-bottom: 8px; }
 section { scroll-margin-top: 16px; }
 section:target h2 { color: var(--olive); }
 
