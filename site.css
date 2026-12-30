@@ -56,6 +56,8 @@ footer .wrap > span:first-of-type { text-wrap: balance; }
 .layout.one > main { width: 100%; max-width: 900px; margin-inline: auto; }
 @media not all and (max-width: 860px) { .layout:not(.one) { grid-template-columns: 230px minmax(0, 900px); justify-content: center; } }
 
+/* the page of all the trades is narrower than the home page */
+@media not all and (max-width: 1000px) { .layout #solutions .tiles { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 1000px) { #solutions .tiles { grid-template-columns: repeat(4, 1fr); } }
 @media (max-width: 900px) { .shots .tiles { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 700px) { .proofs { grid-template-columns: 1fr; } }
